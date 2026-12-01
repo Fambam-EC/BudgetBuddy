@@ -43,10 +43,6 @@ import {
 
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
-import Reanimated, {
-  SharedValue,
-  useAnimatedStyle,
-} from 'react-native-reanimated';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import BudgetShareComponent from './Components/BudgetShareComponent';
@@ -66,25 +62,19 @@ declare const window: {
   removeEventListener: (type: 'popstate', listener: () => void) => void;
 };
 
-function RightAction({drag, itemId, callDelete}: {
-  drag: SharedValue<number>;
+function RightAction({itemId, callDelete}: {
   itemId: string;
   callDelete: (deleteId: string) => void;
 }) {
-  const styleAnimation = useAnimatedStyle(() => {
-    return {
-      transform: [{ translateX: drag.value + 50 }],
-    };
-  });
   return (
-    <Reanimated.View style={[styleAnimation, styles.rightActionContent]}>
-      <Pressable
-        style={[styles.rightAction, styles.center, styles.rightActionButton]}
-        onPress={() => callDelete(itemId)}
-      >
-        <Text style={styles.center}>Delete?</Text>
-      </Pressable>
-    </Reanimated.View>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Delete item"
+      style={[styles.rightAction, styles.center, styles.rightActionOverlay]}
+      onPress={() => callDelete(itemId)}
+    >
+      <Text style={styles.center}>Delete</Text>
+    </Pressable>
   );
 }
 
@@ -919,6 +909,7 @@ let totalBudgetAmount = Number(0);
 const BudgetItem = ({id, description, budget, amount, date, budgetType, onDeleteConfirm, addAmount, adjustBudgetAmount, updateBudgetDescription, updateBudgetType, updateDueDate}: BudgetData) => {
   const isPaidInFull = budget === amount;
   const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [isSwipeableOpen, setIsSwipeableOpen] = useState<boolean>(false);
   const [amountAdded, setAmountAdded] = useState<string>('');
   const [isAmountInvalid, setIsAmountInvalid] = useState<boolean>(false);
   const [editableBudget, setEditableBudgetAmount] = useState<string>(budget.toFixed(2));
@@ -1137,7 +1128,7 @@ const BudgetItem = ({id, description, budget, amount, date, budgetType, onDelete
        <Pressable
          accessibilityRole="button"
          accessibilityLabel={`Delete ${description || 'budget item'}`}
-         style={[styles.rightAction, styles.center]}
+         style={[styles.rightAction, styles.webRightAction, styles.center]}
          onPress={() => callDeleteWithId(id)}
        >
          <Text style={styles.webDeleteText}>Delete</Text>
@@ -1147,16 +1138,21 @@ const BudgetItem = ({id, description, budget, amount, date, budgetType, onDelete
  }
 
  return (
-  <ReanimatedSwipeable
-     friction={2}
-     enableTrackpadTwoFingerGesture
-     rightThreshold={40}
-     renderRightActions={(_, drag) => (
-       <RightAction drag={drag} itemId={id} callDelete={callDeleteWithId} />
+   <View style={styles.nativeSwipeableWrapper}>
+     <ReanimatedSwipeable
+       friction={2}
+       enableTrackpadTwoFingerGesture
+       rightThreshold={40}
+       onSwipeableOpen={() => setIsSwipeableOpen(true)}
+       onSwipeableClose={() => setIsSwipeableOpen(false)}
+       renderRightActions={() => <View style={styles.nativeSwipeActionPlaceholder} />}
+     >
+       {itemWithValidation}
+     </ReanimatedSwipeable>
+     {isSwipeableOpen && (
+       <RightAction itemId={id} callDelete={callDeleteWithId} />
      )}
-   >
-     {itemWithValidation}
-   </ReanimatedSwipeable>
+   </View>
  );
 };
 
@@ -1166,6 +1162,7 @@ function HistoryComponent({userEmail}: {userEmail: string}){
   const [expandHistoryItem, setExpandHistoryItem] = useState<boolean>(false);
   const [expandedHistoryItemId, setExpandedHistoryItemId] = useState<string>('');
   const [historyItemsWithId, setHistoryItemsWithId] = useState<HistoryItemList[]>([]);
+  const [openHistoryItemId, setOpenHistoryItemId] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
   const toggleExpandHistoryItem = (id: string) => {
       setExpandedHistoryItemId(id === expandedHistoryItemId ? '' : id);
@@ -1239,7 +1236,7 @@ function HistoryComponent({userEmail}: {userEmail: string}){
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Delete ${trimmedTitle || 'budget history'}`}
-            style={[styles.rightAction, styles.center]}
+            style={[styles.rightAction, styles.webRightAction, styles.center]}
             onPress={() => { void callDeleteHistoryItemWithId(item.id); }}
           >
             <Text style={styles.webDeleteText}>Delete</Text>
@@ -1249,20 +1246,26 @@ function HistoryComponent({userEmail}: {userEmail: string}){
     }
 
     return (
-      <ReanimatedSwipeable
-        friction={2}
-        enableTrackpadTwoFingerGesture
-        rightThreshold={40}
-        renderRightActions={(_, drag) => (
+      <View style={styles.nativeSwipeableWrapper}>
+        <ReanimatedSwipeable
+          friction={2}
+          enableTrackpadTwoFingerGesture
+          rightThreshold={40}
+          onSwipeableOpen={() => setOpenHistoryItemId(item.id)}
+          onSwipeableClose={() => {
+            setOpenHistoryItemId((currentId) => currentId === item.id ? '' : currentId);
+          }}
+          renderRightActions={() => <View style={styles.nativeSwipeActionPlaceholder} />}
+        >
+          {historyItemContent}
+        </ReanimatedSwipeable>
+        {openHistoryItemId === item.id && (
           <RightAction
-            drag={drag}
             itemId={item.id}
             callDelete={callDeleteHistoryItemWithId}
           />
         )}
-      >
-        {historyItemContent}
-      </ReanimatedSwipeable>
+      </View>
     );
   }
   useEffect(() => {
@@ -2842,24 +2845,47 @@ const addBudgetItem = (budgetItem: BudgetData) =>{
             {
               transactionData.length > 0 && (
                 <View style={[styles.rowPadding, styles.rowBorder, styles.center]}>
-                  <Pressable onPress={() => setShowTransactions(!showTransactions)}>
+                  <Pressable onPress={() => setShowTransactions(true)}>
                     <Text>Show Transactions</Text>
                   </Pressable>
-                  {showTransactions && (
-                    <View>
-                      {sortTransactionsNewestFirst(transactionData).map((transaction) => (
-                        <View key={transaction.id}>
-                          <Text>{transaction.info}</Text>
-                          <Text style={styles.transactionUser}>
-                            At: {new Date(transaction.timestamp).toLocaleString()}
-                          </Text>
-                          <Text style={styles.transactionUser}>
-                            By: {transaction.userEmail}
-                          </Text>
+                  <Modal
+                    visible={showTransactions}
+                    animationType="slide"
+                    transparent
+                    onRequestClose={() => setShowTransactions(false)}
+                  >
+                    <View style={styles.centeredView}>
+                      <View style={styles.modalView}>
+                        <View style={styles.transactionHistoryHeader}>
+                          <Text style={styles.modalText}>Transaction History</Text>
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel="Close transaction history"
+                            style={styles.transactionHistoryCloseButton}
+                            onPress={() => setShowTransactions(false)}
+                          >
+                            <Text style={styles.boldText}>Close</Text>
+                          </Pressable>
                         </View>
-                      ))}
+                        <ScrollView
+                          style={styles.transactionHistoryList}
+                          contentContainerStyle={styles.transactionHistoryContent}
+                        >
+                          {sortTransactionsNewestFirst(transactionData).map((transaction) => (
+                            <View key={transaction.id} style={styles.transactionHistoryItem}>
+                              <Text>{transaction.info}</Text>
+                              <Text style={styles.transactionUser}>
+                                At: {new Date(transaction.timestamp).toLocaleString()}
+                              </Text>
+                              <Text style={styles.transactionUser}>
+                                By: {transaction.userEmail}
+                              </Text>
+                            </View>
+                          ))}
+                        </ScrollView>
+                      </View>
                     </View>
-                  )}
+                  </Modal>
                 </View>
               )
             }
@@ -3100,19 +3126,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     paddingVertical: 1,
   },
-  rightAction: { width: 50, height: 48, backgroundColor: 'red', borderRadius: 10 },
-  rightActionContent: {
-    width: 50,
-    height: 1,
-    overflow: 'visible',
-    alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'center',
+  rightAction: {
+    width: 80,
+    height: 48,
+    backgroundColor: 'red',
+    borderRadius: 10,
+    paddingHorizontal: 8,
   },
-  rightActionButton: {
+  rightActionOverlay: {
     position: 'absolute',
-    top: -24,
+    top: '50%',
     right: 0,
+    transform: [{translateY: -24}],
+  },
+  nativeSwipeableWrapper: {
+    position: 'relative',
+    width: '100%',
+  },
+  nativeSwipeActionPlaceholder: {
+    width: 80,
+    height: 1,
+  },
+  webRightAction: {
+    height: 48,
   },
   webSwipeableRow: {
     alignItems: 'center',
@@ -3160,6 +3196,25 @@ const styles = StyleSheet.create({
     color: '#6B7280',
     fontSize: 11,
     marginTop: 2,
+  },
+  transactionHistoryHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  transactionHistoryCloseButton: {
+    padding: 8,
+  },
+  transactionHistoryList: {
+    flexShrink: 1,
+  },
+  transactionHistoryContent: {
+    paddingBottom: 8,
+  },
+  transactionHistoryItem: {
+    borderBottomColor: '#D1D5DB',
+    borderBottomWidth: 1,
+    paddingVertical: 10,
   },
   tableHeaderPadding:{
     marginTop: 15
