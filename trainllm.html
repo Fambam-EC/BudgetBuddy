@@ -151,6 +151,43 @@
     .check-list { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
     .check-list label { display: flex; align-items: flex-start; gap: 9px; font-weight: 500; }
     .check-list input { flex: 0 0 18px; margin: 2px 0 0; }
+    .code-block { position: relative; }
+    .copy-code {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      min-height: 34px;
+      padding: 6px 10px;
+      border: 1px solid #96ad9e;
+      border-radius: 7px;
+      background: #23483a;
+      color: #fff;
+      font-size: .78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .copy-code:hover { background: #315e4b; }
+    .practice-grid { display: grid; gap: 14px; margin-top: 16px; }
+    .practice-card { padding: 18px; border: 1px solid var(--border); border-radius: 12px; background: #fbfdfb; }
+    .practice-card h3 { margin: 0 0 8px; }
+    .practice-card details { margin-top: 12px; }
+    .practice-card summary { color: var(--green-dark); font-weight: 800; cursor: pointer; }
+    .practice-card details pre { margin-top: 12px; }
+    .rust-playground { display: grid; gap: 12px; margin-top: 16px; }
+    .rust-playground textarea {
+      width: 100%;
+      min-height: 250px;
+      resize: vertical;
+      padding: 16px;
+      border: 1px solid #9aada0;
+      border-radius: 10px;
+      background: #18332a;
+      color: #e5f2e8;
+      font: .88rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+      tab-size: 2;
+    }
+    .rust-toolbar { display: flex; flex-wrap: wrap; gap: 10px; }
+    .rust-output { min-height: 2.2em; margin: 0; }
     footer { padding: 0 0 36px; color: var(--muted); font-size: .9rem; text-align: center; }
     @media (max-width: 620px) {
       .hero-inner, main, footer { width: min(100% - 24px, 1040px); }
@@ -368,9 +405,184 @@ trainer.train()</code></pre>
       <p>For deeper reading, see the <a href="https://huggingface.co/docs/transformers/training">Hugging Face training guide</a>, <a href="https://github.com/karpathy/nanoGPT">nanoGPT</a>, and the <a href="https://huggingface.co/spaces/open-llm-leaderboard/open_llm_leaderboard">Open LLM Leaderboard</a>.</p>
       <div class="tip"><p><strong>Ablations beat blind scaling:</strong> change one variable at a time and keep the rest of the recipe stable.</p></div>
     </section>
+
+    <section class="lesson" id="practice" aria-labelledby="practice-title">
+      <div class="lesson-heading"><span class="number" aria-hidden="true">7</span><div><p class="level">December · Practice</p><h2 id="practice-title">Apply the training pipeline</h2></div></div>
+      <p>Use these short scenarios to check whether you can choose the right stage, spot data leakage, compare evaluation results, and explain tradeoffs. Open each solution, copy it, and compare it with your own answer.</p>
+      <div class="practice-grid">
+        <article class="practice-card">
+          <h3>1. Choose the first improvement</h3>
+          <p>A support bot frequently gives outdated refund policy information. What should you try before fine-tuning?</p>
+          <details>
+            <summary>Reveal solution</summary>
+            <pre class="code"><code>Use retrieval or tools as the first approach:
+
+1. Store the current refund policy in a versioned knowledge source.
+2. Retrieve the relevant policy section for each request.
+3. Ground the model response in that source and include a citation.
+4. Measure unsupported claims and stale-answer rates.
+5. Fine-tune only if the consistent format or tone still fails.</code></pre>
+          </details>
+        </article>
+        <article class="practice-card">
+          <h3>2. Prevent document leakage</h3>
+          <p>You have 20,000 support tickets. One ticket may have been copied into several paraphrased records. How should you split the data?</p>
+          <details>
+            <summary>Reveal solution</summary>
+            <pre class="code"><code>First deduplicate and group near-duplicates by source document:
+
+- Assign entire source documents or account conversations to one split.
+- Keep 70-80% for training, 10-15% for validation, and 10-15% for testing.
+- Never tune on the test set or copy a held-out source into another split.
+- Report exact deduplication rules and the split sizes.</code></pre>
+          </details>
+        </article>
+        <article class="practice-card">
+          <h3>3. Read the metrics correctly</h3>
+          <p>Training loss improves, but validation perplexity rises. What is the best next move?</p>
+          <details>
+            <summary>Reveal solution</summary>
+            <pre class="code"><code>Pause scaling and investigate before adding more epochs:
+
+1. Restore the best validation checkpoint.
+2. Check for train/validation data leakage.
+3. Inspect validation examples for distribution mismatch.
+4. Test a lower learning rate or fewer epochs.
+5. Add task-specific factuality, format, and safety evaluations.
+
+A lower validation perplexity is useful only when tokenization and data are comparable.</code></pre>
+          </details>
+        </article>
+        <article class="practice-card">
+          <h3>4. Select an adapter rank</h3>
+          <p>A 4096 × 4096 layer and rank 16 approximately how many LoRA parameters should there be?</p>
+          <details>
+            <summary>Reveal solution</summary>
+            <pre class="code"><code>rank * (input_size + output_size)
+16 * (4096 + 4096)
+= 131072
+
+That adapter has 131,072 parameters compared with 16,777,216 base weights.
+Because LoRA quality depends on target layers and data, verify rank with validation experiments.</code></pre>
+          </details>
+        </article>
+      </div>
+    </section>
+
+    <section class="lesson" id="rust" aria-labelledby="rust-title">
+      <div class="lesson-heading"><span class="number" aria-hidden="true">8</span><div><p class="level">December · Rust playground</p><h2 id="rust-title">Inspect a small training-data pipeline in Rust</h2></div></div>
+      <p>Edit the Rust example, copy it into another environment, or open it in the Rust Playground. The program validates records, removes an exact duplicate, and prints a source-ID summary without using a third-party service.</p>
+      <div class="rust-playground">
+        <label for="rust-editor"><strong>Rust code</strong></label>
+        <textarea id="rust-editor" spellcheck="false" aria-describedby="rust-help">use std::collections::HashSet;
+
+#[derive(Clone)]
+struct Record {
+    id: u32,
+    text: String,
+}
+
+fn deduplicate(records: &[Record]) -> Vec&lt;Record&gt; {
+    let mut seen = HashSet::new();
+    records
+        .iter()
+        .filter(|record| seen.insert(record.text.trim().to_owned()))
+        .cloned()
+        .collect()
+}
+
+fn main() {
+    let records = vec![
+        Record { id: 1, text: "Reset with the recovery page.".to_string() },
+        Record { id: 2, text: "Reset with the recovery page.".to_string() },
+        Record { id: 3, text: "Retrieve the current policy.".to_string() },
+    ];
+
+    let clean = deduplicate(&amp;records);
+    println!("Kept {} of {} records", clean.len(), records.len());
+    for record in clean {
+        println!("ID {}: {}", record.id, record.text);
+    }
+}</textarea>
+        <p id="rust-help" class="demo-note">Tip: Rust Playground uses <code>edition 2021</code>. The copied code should compile unchanged.</p>
+        <div class="rust-toolbar">
+          <button id="copy-rust" class="control" type="button">Copy Rust code</button>
+          <button id="open-rust" class="control secondary" type="button">Open in Rust Playground</button>
+          <button id="reset-rust" class="control secondary" type="button">Reset example</button>
+        </div>
+        <p id="rust-status" class="activity-output rust-output" aria-live="polite">Ready.</p>
+      </div>
+    </section>
   </main>
   <footer>Keep iterating: small, measured changes to data and training usually beat blind scaling.</footer>
   <script>
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      const copied = document.execCommand('copy');
+      area.remove();
+      if (!copied) throw new Error('Clipboard copy is unavailable.');
+    }
+
+    document.querySelectorAll('pre.code').forEach((pre) => {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-block';
+      pre.parentNode.insertBefore(wrapper, pre);
+      wrapper.appendChild(pre);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'copy-code';
+      button.textContent = 'Copy';
+      button.setAttribute('aria-label', 'Copy code');
+      button.addEventListener('click', async () => {
+        try {
+          await copyText(pre.textContent);
+          button.textContent = 'Copied';
+          window.setTimeout(() => { button.textContent = 'Copy'; }, 1400);
+        } catch (error) {
+          button.textContent = 'Copy failed';
+        }
+      });
+      wrapper.appendChild(button);
+    });
+
+    const rustEditor = document.querySelector('#rust-editor');
+    const rustStatus = document.querySelector('#rust-status');
+    const rustStarter = rustEditor.value;
+
+    document.querySelector('#copy-rust').addEventListener('click', async () => {
+      try {
+        await copyText(rustEditor.value);
+        rustStatus.textContent = 'Rust code copied. It is ready to paste into rustc or the Rust Playground.';
+      } catch (error) {
+        rustStatus.textContent = 'Copy failed. Select the code in the editor and copy it manually.';
+      }
+    });
+
+    document.querySelector('#open-rust').addEventListener('click', () => {
+      const url = new URL('https://play.rust-lang.org/');
+      url.searchParams.set('version', 'stable');
+      url.searchParams.set('mode', 'debug');
+      url.searchParams.set('edition', '2021');
+      url.searchParams.set('code', rustEditor.value);
+      rustStatus.textContent = 'Opening the current example in the Rust Playground.';
+      window.open(url.toString(), '_blank', 'noopener,noreferrer');
+    });
+
+    document.querySelector('#reset-rust').addEventListener('click', () => {
+      rustEditor.value = rustStarter;
+      rustStatus.textContent = 'The starter Rust example was restored.';
+    });
+
     const goalPicker = document.querySelector('#goal-picker');
     const goalFeedback = document.querySelector('#goal-feedback');
     const goalAdvice = {
