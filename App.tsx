@@ -2837,6 +2837,7 @@ const addBudgetItem = (budgetItem: BudgetData) =>{
                   /> }
             keyExtractor={item => item.id}
             numColumns={1}
+            scrollEnabled={!showTransactions}
             //extraData={[budgetData, budgetTitle]}
             ListFooterComponent={<FooterComponent addBudgetItem={(newItem: BudgetData) => {
               addBudgetItem(newItem)
