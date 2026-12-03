@@ -17,6 +17,7 @@ const pages = [
   'ethan.html',
   'lincoln.html',
   'anica.html',
+  'auri.html',
 ];
 
 fs.mkdirSync(fontDirectory, { recursive: true });

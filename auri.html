@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fff1f7">
+    <meta name="description" content="A sweet preschool ABC game with letters, picture clues, and happy celebrations.">
+    <title>Auri's Hello Kitty ABCs</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --pink: #ef4f91;
+        --pink-dark: #cf3475;
+        --pink-pale: #fff1f7;
+        --ink: #5a3041;
+        --muted: #8f6877;
+        --green: #27754d;
+        --red: #b93e62;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        font-family: "Trebuchet MS", "Comic Sans MS", "Segoe UI", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 12% 18%, rgb(255 255 255 / 85%) 0 18px, transparent 19px),
+          radial-gradient(circle at 88% 12%, rgb(255 255 255 / 75%) 0 26px, transparent 27px),
+          linear-gradient(135deg, #fff7fb 0%, #ffeaf3 55%, #fff7e9 100%);
+      }
+
+      button { font: inherit; }
+
+      button:focus-visible {
+        outline: 3px solid #ffb5d1;
+        outline-offset: 3px;
+      }
+
+      .page {
+        width: min(100% - 32px, 760px);
+        margin: 0 auto;
+        padding: 28px 0 42px;
+      }
+
+      header { text-align: center; }
+
+      .kitty-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border: 2px solid #ffc1d7;
+        border-radius: 999px;
+        background: #fff;
+        color: var(--pink-dark);
+        font-size: .82rem;
+        font-weight: 900;
+        letter-spacing: .04em;
+        box-shadow: 0 5px 14px rgb(207 52 117 / 10%);
+      }
+
+      .mini-bow {
+        position: relative;
+        width: 30px;
+        height: 18px;
+      }
+
+      .mini-bow::before,
+      .mini-bow::after {
+        position: absolute;
+        top: 1px;
+        width: 13px;
+        height: 13px;
+        border: 2px solid #b91d51;
+        border-radius: 50% 50% 50% 15%;
+        background: #ed2f43;
+        content: "";
+      }
+
+      .mini-bow::before { left: 1px; transform: rotate(20deg); }
+      .mini-bow::after { right: 1px; transform: rotate(160deg); }
+
+      h1 {
+        margin: 14px 0 8px;
+        color: var(--pink-dark);
+        font-size: clamp(2.25rem, 9vw, 3.8rem);
+        letter-spacing: -.055em;
+        line-height: 1;
+        text-shadow: 3px 3px 0 #fff;
+      }
+
+      header p {
+        max-width: 520px;
+        margin: 0 auto;
+        color: var(--muted);
+        font-size: 1.05rem;
+        line-height: 1.55;
+      }
+
+      main { margin-top: 24px; }
+
+      .stats {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin: 17px 0;
+      }
+
+      .stat {
+        min-width: 125px;
+        padding: 9px 15px;
+        border: 2px solid #ffd0e2;
+        border-radius: 16px;
+        background: rgb(255 255 255 / 86%);
+        text-align: center;
+        box-shadow: 0 6px 16px rgb(207 52 117 / 7%);
+      }
+
+      .stat strong {
+        display: block;
+        color: var(--pink);
+        font-size: 1.25rem;
+      }
+
+      .stat span {
+        color: var(--muted);
+        font-size: .76rem;
+        font-weight: 800;
+      }
+
+      .learning-card {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(22px, 7vw, 44px);
+        border: 3px solid #ffbdd5;
+        border-radius: 30px;
+        background:
+          radial-gradient(circle at 8% 14%, #ffe1ec 0 5px, transparent 6px),
+          radial-gradient(circle at 92% 88%, #ffe1ec 0 7px, transparent 8px),
+          #fff;
+        box-shadow: 0 16px 38px rgb(193 72 119 / 15%);
+        text-align: center;
+      }
+
+      .learning-card::before,
+      .learning-card::after {
+        position: absolute;
+        z-index: 0;
+        width: 82px;
+        height: 82px;
+        border-radius: 50%;
+        background: var(--pink-pale);
+        content: "";
+        pointer-events: none;
+      }
+
+      .learning-card::before { top: -46px; left: -40px; }
+      .learning-card::after { right: -44px; bottom: -48px; }
+
+      .card-content { position: relative; z-index: 1; }
+
+      .card-label {
+        margin: 0;
+        color: var(--pink);
+        font-size: .78rem;
+        font-weight: 900;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+      }
+
+      .little-letter {
+        margin: 8px 0 0;
+        color: var(--pink-dark);
+        font-size: clamp(7rem, 25vw, 11rem);
+        font-weight: 900;
+        line-height: .95;
+        text-shadow: 4px 5px 0 #ffe1ec;
+      }
+
+      .prompt {
+        margin: 12px 0 18px;
+        color: var(--ink);
+        font-size: clamp(1.05rem, 4vw, 1.35rem);
+        font-weight: 800;
+      }
+
+      .choices {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      .choice {
+        min-width: 90px;
+        min-height: 82px;
+        padding: 8px 20px;
+        border: 3px solid #ffc1d7;
+        border-radius: 20px;
+        background: #fff7fb;
+        color: var(--pink-dark);
+        font-size: 2.4rem;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 5px 0 #f4c0d4;
+        transition: transform 120ms ease, background 120ms ease;
+      }
+
+      .choice:hover:not(:disabled) {
+        transform: translateY(-3px);
+        background: #ffe8f1;
+      }
+
+      .choice:disabled { cursor: default; }
+      .choice.right { border-color: #9bd6ae; background: #effbf2; color: var(--green); }
+      .choice.wrong { border-color: #f0b0c2; background: #fff0f3; color: var(--red); }
+
+      .feedback {
+        min-height: 1.6em;
+        margin: 19px 0 0;
+        color: var(--muted);
+        font-size: 1.05rem;
+        font-weight: 900;
+      }
+
+      .feedback.correct { color: var(--green); }
+      .feedback.try-again { color: var(--red); }
+
+      .letter-clue {
+        min-height: 1.6em;
+        margin: 8px 0 0;
+        color: var(--pink-dark);
+        font-size: clamp(1.25rem, 5vw, 1.7rem);
+        font-weight: 900;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .button {
+        min-height: 50px;
+        padding: 11px 20px;
+        border: 0;
+        border-radius: 15px;
+        background: var(--pink);
+        color: #fff;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 6px 0 var(--pink-dark);
+      }
+
+      .button:hover:not(:disabled) { background: #e33d82; }
+      .button:disabled { background: #d9a7ba; box-shadow: 0 6px 0 #b98599; cursor: default; }
+
+      .button.secondary {
+        border: 2px solid #ffc1d7;
+        background: #fff;
+        color: var(--pink-dark);
+        box-shadow: none;
+      }
+
+      .button.secondary:hover:not(:disabled) { background: #fff1f7; }
+
+      .encouragement {
+        margin: 20px 0 0;
+        color: var(--muted);
+        font-size: .9rem;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .confetti,
+      .celebration {
+        position: fixed;
+        z-index: 5;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .confetti-piece {
+        position: absolute;
+        width: 11px;
+        height: 16px;
+        border-radius: 4px;
+        background: var(--confetti-color);
+        animation: confetti-fall 900ms ease-out both;
+      }
+
+      @keyframes confetti-fall {
+        from { opacity: 1; transform: translate(-50%, -50%) rotate(0deg) scale(.7); }
+        to {
+          opacity: 0;
+          transform: translate(var(--confetti-x), var(--confetti-y)) rotate(300deg) scale(1);
+        }
+      }
+
+      .firework-burst {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+      }
+
+      .firework-spark {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--spark-color);
+        box-shadow: 0 0 10px var(--spark-color);
+        animation: firework-pop 1100ms ease-out both;
+      }
+
+      @keyframes firework-pop {
+        from { opacity: 1; transform: translate(-50%, -50%) scale(.3); }
+        to { opacity: 0; transform: translate(var(--spark-x), var(--spark-y)) scale(.15); }
+      }
+
+      .party-parade {
+        position: absolute;
+        right: 0;
+        bottom: 12px;
+        left: 0;
+        display: flex;
+        justify-content: center;
+        gap: clamp(12px, 5vw, 48px);
+      }
+
+      .party-dancer {
+        position: relative;
+        display: inline-block;
+        font-size: clamp(3.2rem, 11vw, 5rem);
+        line-height: 1;
+        animation: party-dance 650ms ease-in-out infinite alternate;
+        filter: drop-shadow(0 5px 4px rgb(90 48 65 / 18%));
+      }
+
+      .party-dancer:nth-child(2) { animation-delay: 150ms; }
+      .party-dancer:nth-child(3) { animation-delay: 300ms; }
+
+      .party-dancer .bow {
+        position: absolute;
+        top: -5px;
+        right: 0;
+        font-size: .42em;
+      }
+
+      @keyframes party-dance {
+        from { transform: translateY(0) rotate(-12deg); }
+        to { transform: translateY(-24px) rotate(12deg); }
+      }
+
+      @media (max-width: 480px) {
+        .page { padding-top: 20px; }
+        .learning-card { border-radius: 22px; }
+        .choice { min-width: 76px; min-height: 72px; }
+        .actions .button { flex: 1; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          scroll-behavior: auto !important;
+          transition-duration: .01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <div class="kitty-badge" aria-label="Hello Kitty ABC learning">
+          <span class="mini-bow" aria-hidden="true"></span>
+          Hello Kitty ABCs
+        </div>
+        <h1>Auri's ABCs</h1>
+        <p>Let's learn our letters together! Look at the little letter, then tap its big-letter match.</p>
+      </header>
+
+      <main>
+        <div class="stats" aria-label="Your learning score">
+          <div class="stat"><strong id="correct-count">0</strong><span>letters learned</span></div>
+          <div class="stat"><strong id="streak-count">0</strong><span>in a row</span></div>
+        </div>
+
+        <section class="learning-card" aria-labelledby="little-letter">
+          <div class="card-content">
+            <p class="card-label">Which big letter matches?</p>
+            <p class="little-letter" id="little-letter" aria-live="polite"></p>
+            <p class="prompt">Tap the matching uppercase letter!</p>
+            <div class="choices" id="choices" role="group" aria-label="Choose the matching uppercase letter"></div>
+            <p class="feedback" id="feedback" role="status" aria-live="polite">You can do it!</p>
+            <p class="letter-clue" id="letter-clue" aria-live="polite"></p>
+            <div class="actions">
+              <button class="button secondary" id="hear-letter" type="button">Hear the letter</button>
+              <button class="button" id="next-letter" type="button" disabled>Next letter →</button>
+            </div>
+          </div>
+        </section>
+        <p class="encouragement">Every letter is a new little adventure! 🌈</p>
+      </main>
+    </div>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+    <div class="celebration" id="celebration" aria-hidden="true"></div>
+
+    <script>
+      const alphabet = [
+        { upper: "A", lower: "a", word: "apple", picture: "🍎" },
+        { upper: "B", lower: "b", word: "ball", picture: "⚽" },
+        { upper: "C", lower: "c", word: "cat", picture: "🐱" },
+        { upper: "D", lower: "d", word: "dog", picture: "🐶" },
+        { upper: "E", lower: "e", word: "elephant", picture: "🐘" },
+        { upper: "F", lower: "f", word: "fish", picture: "🐟" },
+        { upper: "G", lower: "g", word: "grapes", picture: "🍇" },
+        { upper: "H", lower: "h", word: "house", picture: "🏠" },
+        { upper: "I", lower: "i", word: "ice cream", picture: "🍦" },
+        { upper: "J", lower: "j", word: "jellyfish", picture: "🪼" },
+        { upper: "K", lower: "k", word: "kite", picture: "🪁" },
+        { upper: "L", lower: "l", word: "lion", picture: "🦁" },
+        { upper: "M", lower: "m", word: "moon", picture: "🌙" },
+        { upper: "N", lower: "n", word: "nest", picture: "🪺" },
+        { upper: "O", lower: "o", word: "octopus", picture: "🐙" },
+        { upper: "P", lower: "p", word: "penguin", picture: "🐧" },
+        { upper: "Q", lower: "q", word: "queen", picture: "👑" },
+        { upper: "R", lower: "r", word: "rainbow", picture: "🌈" },
+        { upper: "S", lower: "s", word: "star", picture: "⭐" },
+        { upper: "T", lower: "t", word: "turtle", picture: "🐢" },
+        { upper: "U", lower: "u", word: "umbrella", picture: "☂️" },
+        { upper: "V", lower: "v", word: "violin", picture: "🎻" },
+        { upper: "W", lower: "w", word: "whale", picture: "🐳" },
+        { upper: "X", lower: "x", word: "xylophone", picture: "🎵" },
+        { upper: "Y", lower: "y", word: "yoyo", picture: "🪀" },
+        { upper: "Z", lower: "z", word: "zebra", picture: "🦓" }
+      ];
+
+      const littleLetterElement = document.getElementById("little-letter");
+      const choicesElement = document.getElementById("choices");
+      const feedbackElement = document.getElementById("feedback");
+      const clueElement = document.getElementById("letter-clue");
+      const nextButton = document.getElementById("next-letter");
+      const hearButton = document.getElementById("hear-letter");
+      const correctCountElement = document.getElementById("correct-count");
+      const streakCountElement = document.getElementById("streak-count");
+      const confettiElement = document.getElementById("confetti");
+      const celebrationElement = document.getElementById("celebration");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      let targetLetter;
+      let previousLetter = "";
+      let correctCount = 0;
+      let streakCount = 0;
+      let answeredCorrectly = false;
+      let celebrationTimeout;
+
+      if (!("speechSynthesis" in window)) hearButton.hidden = true;
+
+      function shuffle(items) {
+        for (let index = items.length - 1; index > 0; index -= 1) {
+          const otherIndex = Math.floor(Math.random() * (index + 1));
+          [items[index], items[otherIndex]] = [items[otherIndex], items[index]];
+        }
+        return items;
+      }
+
+      function launchConfetti() {
+        if (reduceMotion.matches) return;
+
+        const colors = ["#ef4f91", "#ffe34f", "#86c8ef", "#ad74c9", "#ff8c42"];
+        for (let pieceIndex = 0; pieceIndex < 20; pieceIndex += 1) {
+          const piece = document.createElement("span");
+          const angle = (Math.PI * 2 * pieceIndex) / 20;
+          const distance = 55 + Math.random() * 75;
+          piece.className = "confetti-piece";
+          piece.style.left = `${25 + Math.random() * 50}%`;
+          piece.style.top = `${22 + Math.random() * 38}%`;
+          piece.style.setProperty("--confetti-x", `${Math.cos(angle) * distance}px`);
+          piece.style.setProperty("--confetti-y", `${Math.sin(angle) * distance + 60}px`);
+          piece.style.setProperty("--confetti-color", colors[Math.floor(Math.random() * colors.length)]);
+          confettiElement.append(piece);
+          window.setTimeout(() => piece.remove(), 950);
+        }
+      }
+
+      function celebrateMilestone() {
+        const party = Math.random() < 0.5 ? "kitty" : "princess";
+        if (reduceMotion.matches) return party;
+
+        window.clearTimeout(celebrationTimeout);
+        celebrationElement.replaceChildren();
+
+        const colors = ["#ef4f91", "#ffe34f", "#86c8ef", "#ad74c9", "#ff8c42"];
+        for (let burstIndex = 0; burstIndex < 3; burstIndex += 1) {
+          const burst = document.createElement("span");
+          burst.className = "firework-burst";
+          burst.style.left = `${20 + burstIndex * 30}%`;
+          burst.style.top = `${18 + (burstIndex % 2) * 22}%`;
+
+          for (let sparkIndex = 0; sparkIndex < 16; sparkIndex += 1) {
+            const spark = document.createElement("span");
+            const angle = (Math.PI * 2 * sparkIndex) / 16;
+            const distance = 45 + Math.random() * 35;
+            spark.className = "firework-spark";
+            spark.style.setProperty("--spark-x", `${Math.cos(angle) * distance}px`);
+            spark.style.setProperty("--spark-y", `${Math.sin(angle) * distance}px`);
+            spark.style.setProperty("--spark-color", colors[Math.floor(Math.random() * colors.length)]);
+            burst.append(spark);
+          }
+          celebrationElement.append(burst);
+        }
+
+        const parade = document.createElement("div");
+        parade.className = "party-parade";
+        for (let dancerIndex = 0; dancerIndex < 3; dancerIndex += 1) {
+          const dancer = document.createElement("span");
+          dancer.className = "party-dancer";
+          dancer.textContent = party === "kitty" ? "🐱" : "👸";
+          if (party === "kitty") {
+            const bow = document.createElement("span");
+            bow.className = "bow";
+            bow.textContent = "🎀";
+            dancer.append(bow);
+          }
+          parade.append(dancer);
+        }
+        celebrationElement.append(parade);
+        celebrationTimeout = window.setTimeout(() => {
+          celebrationElement.replaceChildren();
+        }, 3000);
+        return party;
+      }
+
+      function chooseAnswer(letter) {
+        if (answeredCorrectly) return;
+
+        if (letter.upper === targetLetter.upper) {
+          answeredCorrectly = true;
+          correctCount += 1;
+          streakCount += 1;
+          correctCountElement.textContent = correctCount;
+          streakCountElement.textContent = streakCount;
+          feedbackElement.textContent = "That's right! You found it! 🌟";
+          feedbackElement.className = "feedback correct";
+          clueElement.textContent = `${targetLetter.upper} is for ${targetLetter.word} ${targetLetter.picture}`;
+          choicesElement.querySelectorAll("button").forEach((button) => {
+            button.disabled = true;
+            if (button.textContent === targetLetter.upper) button.classList.add("right");
+          });
+          nextButton.disabled = false;
+          nextButton.focus();
+          launchConfetti();
+
+          if (streakCount % 5 === 0) {
+            const party = celebrateMilestone();
+            const partyName = party === "kitty" ? "Kitty" : "Princess";
+            feedbackElement.textContent = `${streakCount} in a row! ${partyName} dance party! 🎀`;
+          }
+        } else {
+          streakCount = 0;
+          streakCountElement.textContent = streakCount;
+          feedbackElement.textContent = "Oops! Try another letter. You can do it!";
+          feedbackElement.className = "feedback try-again";
+          const wrongButton = Array.from(choicesElement.querySelectorAll("button"))
+            .find((button) => button.textContent === letter.upper);
+          if (wrongButton) wrongButton.classList.add("wrong");
+        }
+      }
+
+      function dealLetter() {
+        let nextLetter = alphabet[Math.floor(Math.random() * alphabet.length)];
+        while (nextLetter.upper === previousLetter) {
+          nextLetter = alphabet[Math.floor(Math.random() * alphabet.length)];
+        }
+        targetLetter = nextLetter;
+        previousLetter = targetLetter.upper;
+        answeredCorrectly = false;
+        littleLetterElement.textContent = targetLetter.lower;
+        feedbackElement.textContent = "You can do it!";
+        feedbackElement.className = "feedback";
+        clueElement.textContent = "";
+        nextButton.disabled = true;
+
+        const options = [targetLetter];
+        while (options.length < 3) {
+          const choice = alphabet[Math.floor(Math.random() * alphabet.length)];
+          if (!options.includes(choice)) options.push(choice);
+        }
+
+        choicesElement.replaceChildren();
+        shuffle(options).forEach((letter) => {
+          const button = document.createElement("button");
+          button.className = "choice";
+          button.type = "button";
+          button.textContent = letter.upper;
+          button.setAttribute("aria-label", `Letter ${letter.upper}`);
+          button.addEventListener("click", () => chooseAnswer(letter));
+          choicesElement.append(button);
+        });
+      }
+
+      hearButton.addEventListener("click", () => {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(
+          `${targetLetter.upper}. ${targetLetter.word}.`
+        ));
+      });
+
+      nextButton.addEventListener("click", dealLetter);
+      dealLetter();
+    </script>
+  </body>
+</html>

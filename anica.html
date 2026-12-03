@@ -381,7 +381,7 @@
         }
       }
 
-      .kitty-parade {
+      .party-parade {
         position: absolute;
         right: 0;
         bottom: 12px;
@@ -391,7 +391,7 @@
         gap: clamp(12px, 5vw, 48px);
       }
 
-      .kitty-dancer {
+      .party-dancer {
         position: relative;
         display: inline-block;
         font-size: clamp(3.2rem, 11vw, 5rem);
@@ -400,10 +400,10 @@
         filter: drop-shadow(0 5px 4px rgb(90 48 65 / 18%));
       }
 
-      .kitty-dancer:nth-child(2) { animation-delay: 150ms; }
-      .kitty-dancer:nth-child(3) { animation-delay: 300ms; }
+      .party-dancer:nth-child(2) { animation-delay: 150ms; }
+      .party-dancer:nth-child(3) { animation-delay: 300ms; }
 
-      .kitty-dancer .bow {
+      .party-dancer .bow {
         position: absolute;
         top: -5px;
         right: 0;
@@ -510,6 +510,7 @@
       let correctCount = 0;
       let streakCount = 0;
       let answeredCorrectly = false;
+      let celebrationTimeout;
 
       function launchConfetti() {
         if (reduceMotion.matches) return;
@@ -531,7 +532,11 @@
       }
 
       function celebrateFiveInARow() {
-        if (reduceMotion.matches) return;
+        const party = Math.random() < 0.5 ? "kitty" : "princess";
+        if (reduceMotion.matches) return party;
+
+        window.clearTimeout(celebrationTimeout);
+        kittyCelebrationElement.replaceChildren();
 
         const colors = ["#ef4f91", "#ffe34f", "#86c8ef", "#ad74c9", "#ff8c42"];
         for (let burstIndex = 0; burstIndex < 3; burstIndex += 1) {
@@ -555,21 +560,24 @@
         }
 
         const parade = document.createElement("div");
-        parade.className = "kitty-parade";
+        parade.className = "party-parade";
         for (let kittyIndex = 0; kittyIndex < 3; kittyIndex += 1) {
           const kitty = document.createElement("span");
-          const bow = document.createElement("span");
-          kitty.className = "kitty-dancer";
-          kitty.textContent = "🐱";
-          bow.className = "bow";
-          bow.textContent = "🎀";
-          kitty.append(bow);
+          kitty.className = "party-dancer";
+          kitty.textContent = party === "kitty" ? "🐱" : "👸";
+          if (party === "kitty") {
+            const bow = document.createElement("span");
+            bow.className = "bow";
+            bow.textContent = "🎀";
+            kitty.append(bow);
+          }
           parade.append(kitty);
         }
         kittyCelebrationElement.append(parade);
-        window.setTimeout(() => {
+        celebrationTimeout = window.setTimeout(() => {
           kittyCelebrationElement.replaceChildren();
         }, 3000);
+        return party;
       }
 
       function randomBetweenOneAndTwenty() {
@@ -645,8 +653,9 @@
           feedbackElement.className = "feedback correct";
           launchConfetti();
           if (streakCount % 5 === 0) {
-            feedbackElement.textContent = `${streakCount} in a row! Kitty dance party! 🎀`;
-            celebrateFiveInARow();
+            const party = celebrateFiveInARow();
+            const partyName = party === "kitty" ? "Kitty" : "Princess";
+            feedbackElement.textContent = `${streakCount} in a row! ${partyName} dance party! 🎀`;
           }
           answeredCorrectly = true;
           answerInput.disabled = true;
