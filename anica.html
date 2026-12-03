@@ -3,192 +3,306 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#fff8e9">
-    <meta name="description" content="Practice second-grade addition, subtraction, and other math skills with friendly flash cards.">
-    <title>Anica's Math Cards</title>
+    <meta name="theme-color" content="#fff1f7">
+    <meta name="description" content="Anica's cute Hello Kitty themed addition and subtraction practice cards.">
+    <title>Anica's Hello Kitty Math</title>
     <style>
       :root {
         color-scheme: light;
-        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
-        color: #23314b;
-        background: #fff8e9;
-        font-synthesis: none;
-        text-rendering: optimizeLegibility;
-        --blue: #4268c7;
-        --blue-dark: #3152a7;
-        --ink: #23314b;
-        --muted: #64708a;
-        --line: #e6dfd0;
+        --pink: #ef4f91;
+        --pink-dark: #cf3475;
+        --pink-light: #fff1f7;
+        --red: #ed2f43;
+        --yellow: #ffe6a8;
+        --ink: #5a3041;
+        --muted: #8f6877;
         --surface: #fff;
-        --green: #27754d;
-        --red: #ad453e;
       }
 
       * { box-sizing: border-box; }
-      body { min-width: 320px; min-height: 100vh; margin: 0; }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        font-family: "Trebuchet MS", "Comic Sans MS", "Segoe UI", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 12% 18%, rgb(255 255 255 / 85%) 0 18px, transparent 19px),
+          radial-gradient(circle at 88% 12%, rgb(255 255 255 / 75%) 0 26px, transparent 27px),
+          linear-gradient(135deg, #fff7fb 0%, #ffeaf3 55%, #fff7e9 100%);
+      }
+
       button, input, select { font: inherit; }
-      button:focus-visible, input:focus-visible, select:focus-visible {
-        outline: 3px solid #e09e28;
+
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #ffb5d1;
         outline-offset: 3px;
       }
+
       .page {
         width: min(100% - 32px, 760px);
         margin: 0 auto;
-        padding: 32px 0 42px;
+        padding: 28px 0 42px;
       }
+
       header { text-align: center; }
-      .badge {
+
+      .kitty-badge {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        padding: 8px 13px;
-        border: 1px solid #f1d992;
+        padding: 8px 14px;
+        border: 2px solid #ffc1d7;
         border-radius: 999px;
-        background: #fff2c9;
-        color: #725312;
+        background: #fff;
+        color: var(--pink-dark);
         font-size: .82rem;
-        font-weight: 800;
+        font-weight: 900;
         letter-spacing: .04em;
+        box-shadow: 0 5px 14px rgb(207 52 117 / 10%);
       }
+
+      .mini-bow {
+        position: relative;
+        width: 30px;
+        height: 18px;
+      }
+
+      .mini-bow::before,
+      .mini-bow::after {
+        position: absolute;
+        top: 1px;
+        width: 13px;
+        height: 13px;
+        border: 2px solid #b91d51;
+        border-radius: 50% 50% 50% 15%;
+        background: var(--red);
+        content: "";
+      }
+
+      .mini-bow::before { left: 1px; transform: rotate(20deg); }
+      .mini-bow::after { right: 1px; transform: rotate(160deg); }
+
       h1 {
-        margin: 15px 0 8px;
-        color: var(--ink);
-        font-size: clamp(2.2rem, 8vw, 3.7rem);
+        margin: 14px 0 8px;
+        color: var(--pink-dark);
+        font-size: clamp(2.25rem, 9vw, 3.8rem);
         letter-spacing: -.055em;
         line-height: 1;
+        text-shadow: 3px 3px 0 #fff;
       }
+
       header p {
-        max-width: 470px;
+        max-width: 520px;
         margin: 0 auto;
         color: var(--muted);
         font-size: 1.05rem;
-        line-height: 1.6;
+        line-height: 1.55;
       }
-      main { margin-top: 28px; }
-      .settings, .stats {
+
+      main { margin-top: 24px; }
+
+      .settings,
+      .stats {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: center;
         gap: 12px;
       }
-      .settings label { color: var(--muted); font-size: .92rem; font-weight: 700; }
+
+      .settings label {
+        color: var(--pink-dark);
+        font-size: .92rem;
+        font-weight: 900;
+      }
+
       select {
-        min-height: 44px;
+        min-height: 46px;
         max-width: 100%;
         padding: 8px 38px 8px 13px;
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        background: var(--surface);
+        border: 2px solid #ffc1d7;
+        border-radius: 14px;
+        background: #fff;
         color: var(--ink);
-        font-weight: 700;
+        font-weight: 800;
       }
-      .stats { gap: 10px; margin: 18px 0; }
+
+      .stats { gap: 10px; margin: 17px 0; }
+
       .stat {
-        min-width: 120px;
+        min-width: 125px;
         padding: 9px 15px;
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        background: rgb(255 255 255 / 70%);
+        border: 2px solid #ffd0e2;
+        border-radius: 16px;
+        background: rgb(255 255 255 / 86%);
         text-align: center;
+        box-shadow: 0 6px 16px rgb(207 52 117 / 7%);
       }
-      .stat strong { display: block; color: var(--blue); font-size: 1.15rem; }
-      .stat span { color: var(--muted); font-size: .76rem; font-weight: 700; }
+
+      .stat strong {
+        display: block;
+        color: var(--pink);
+        font-size: 1.25rem;
+      }
+
+      .stat span {
+        color: var(--muted);
+        font-size: .76rem;
+        font-weight: 800;
+      }
+
       .card {
         position: relative;
         overflow: hidden;
         padding: clamp(24px, 7vw, 48px);
-        border: 2px solid #eee4cf;
-        border-radius: 26px;
-        background: var(--surface);
-        box-shadow: 0 14px 35px rgb(68 59 38 / 8%);
+        border: 3px solid #ffbdd5;
+        border-radius: 30px;
+        background:
+          radial-gradient(circle at 8% 14%, #ffe1ec 0 5px, transparent 6px),
+          radial-gradient(circle at 92% 88%, #ffe1ec 0 7px, transparent 8px),
+          var(--surface);
+        box-shadow: 0 16px 38px rgb(193 72 119 / 15%);
         text-align: center;
       }
-      .card::before, .card::after {
+
+      .card::before,
+      .card::after {
         position: absolute;
-        width: 110px;
-        height: 110px;
+        z-index: 0;
+        width: 82px;
+        height: 82px;
         border-radius: 50%;
-        background: #fff5d8;
+        background: #fff1f7;
         content: "";
         pointer-events: none;
       }
-      .card::before { top: -60px; left: -50px; }
-      .card::after { right: -55px; bottom: -65px; }
+
+      .card::before { top: -46px; left: -40px; }
+      .card::after { right: -44px; bottom: -48px; }
+
       .card-label {
         position: relative;
+        z-index: 1;
         margin: 0;
-        color: var(--blue);
+        color: var(--pink);
         font-size: .78rem;
-        font-weight: 800;
+        font-weight: 900;
         letter-spacing: .12em;
         text-transform: uppercase;
       }
+
       .question {
         position: relative;
-        margin: 17px 0;
+        z-index: 1;
+        margin: 16px 0;
         color: var(--ink);
-        font-size: clamp(2.5rem, 10vw, 5rem);
-        font-weight: 800;
+        font-size: clamp(2.8rem, 12vw, 5.5rem);
+        font-weight: 900;
         letter-spacing: -.06em;
-        line-height: 1.15;
+        line-height: 1.08;
       }
+
       .answer-row {
+        position: relative;
+        z-index: 1;
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
         gap: 10px;
         margin-top: 20px;
       }
+
       input {
         width: min(190px, 100%);
-        min-height: 52px;
+        min-height: 54px;
         padding: 8px 14px;
-        border: 2px solid #dce2f1;
-        border-radius: 13px;
-        background: #fbfcff;
+        border: 2px solid #ffc1d7;
+        border-radius: 15px;
+        background: #fffafd;
         color: var(--ink);
         font-size: 1.35rem;
-        font-weight: 800;
+        font-weight: 900;
         text-align: center;
       }
-      input::placeholder { color: #9aa4b8; font-size: 1rem; font-weight: 600; }
+
+      input::placeholder {
+        color: #c79bab;
+        font-size: 1rem;
+      }
+
       .button {
-        min-height: 48px;
+        min-height: 50px;
         padding: 11px 18px;
         border: 0;
-        border-radius: 13px;
-        background: var(--blue);
+        border-radius: 15px;
+        background: var(--pink);
         color: #fff;
-        font-weight: 800;
+        font-weight: 900;
         cursor: pointer;
-        transition: background 150ms ease, transform 150ms ease;
+        box-shadow: 0 6px 0 var(--pink-dark);
+        transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
       }
-      .button:hover { background: var(--blue-dark); transform: translateY(-1px); }
-      .button:disabled { background: #9aa7c7; cursor: default; transform: none; }
+
+      .button:hover {
+        background: #e33d82;
+        transform: translateY(-1px);
+        box-shadow: 0 7px 0 var(--pink-dark);
+      }
+
+      .button:active {
+        transform: translateY(4px);
+        box-shadow: 0 2px 0 var(--pink-dark);
+      }
+
+      .button:disabled {
+        background: #d9a7ba;
+        box-shadow: 0 6px 0 #b98599;
+        cursor: default;
+        transform: none;
+      }
+
       .button.secondary {
-        border: 1px solid #d6deef;
-        background: #f3f6ff;
-        color: var(--blue-dark);
+        border: 2px solid #ffc1d7;
+        background: #fff;
+        color: var(--pink-dark);
+        box-shadow: none;
       }
-      .button.secondary:hover { background: #e8edff; }
-      .button.next { background: #f2bf45; color: #443513; }
-      .button.next:hover { background: #e5ae2e; }
+
+      .button.secondary:hover { background: #fff1f7; }
+
+      .button.next {
+        background: var(--yellow);
+        color: #7c4a16;
+        box-shadow: 0 6px 0 #dfad58;
+      }
+
+      .button.next:hover {
+        background: #ffdd87;
+        box-shadow: 0 7px 0 #dfad58;
+      }
+
       .feedback {
         min-height: 1.6em;
-        margin: 16px 0 0;
+        margin: 17px 0 0;
         color: var(--muted);
-        font-weight: 700;
+        font-weight: 900;
       }
-      .feedback.correct { color: var(--green); }
-      .feedback.try-again { color: var(--red); }
+
+      .feedback.correct { color: #27754d; }
+      .feedback.try-again { color: #b93e62; }
+
       .revealed {
         min-height: 1.5em;
         margin: 8px 0 0;
-        color: var(--blue-dark);
+        color: var(--pink-dark);
         font-size: 1.3rem;
-        font-weight: 800;
+        font-weight: 900;
       }
+
       .card-actions {
         display: flex;
         flex-wrap: wrap;
@@ -196,68 +310,147 @@
         gap: 10px;
         margin-top: 8px;
       }
+
       .encouragement {
         margin: 20px 0 0;
         color: var(--muted);
         font-size: .9rem;
         text-align: center;
+        font-weight: 700;
       }
-      .fireworks {
+
+      .confetti {
         position: fixed;
         z-index: 5;
         inset: 0;
         overflow: hidden;
         pointer-events: none;
       }
-      .firework-burst { position: absolute; width: 1px; height: 1px; }
-      .firework-particle {
+
+      .confetti-piece {
+        position: absolute;
+        width: 11px;
+        height: 16px;
+        border-radius: 4px;
+        background: var(--confetti-color);
+        animation: confetti-fall 900ms ease-out both;
+      }
+
+      @keyframes confetti-fall {
+        from {
+          opacity: 1;
+          transform: translate(-50%, -50%) rotate(0deg) scale(.7);
+        }
+        to {
+          opacity: 0;
+          transform: translate(var(--confetti-x), var(--confetti-y)) rotate(300deg) scale(1);
+        }
+      }
+
+      .kitty-celebration {
+        position: fixed;
+        z-index: 6;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .firework-burst {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+      }
+
+      .firework-spark {
         position: absolute;
         top: 0;
         left: 0;
         width: 9px;
         height: 9px;
-        border-radius: 2px;
-        background: var(--particle-color);
-        animation: firework-pop 700ms ease-out both;
+        border-radius: 50%;
+        background: var(--spark-color);
+        box-shadow: 0 0 10px var(--spark-color);
+        animation: firework-pop 1100ms ease-out both;
       }
+
       @keyframes firework-pop {
         from { opacity: 1; transform: translate(-50%, -50%) scale(.3); }
         to {
           opacity: 0;
-          transform: translate(calc(-50% + var(--particle-x)), calc(-50% + var(--particle-y))) rotate(180deg) scale(1);
+          transform: translate(var(--spark-x), var(--spark-y)) scale(.15);
         }
       }
+
+      .kitty-parade {
+        position: absolute;
+        right: 0;
+        bottom: 12px;
+        left: 0;
+        display: flex;
+        justify-content: center;
+        gap: clamp(12px, 5vw, 48px);
+      }
+
+      .kitty-dancer {
+        position: relative;
+        display: inline-block;
+        font-size: clamp(3.2rem, 11vw, 5rem);
+        line-height: 1;
+        animation: kitty-dance 650ms ease-in-out infinite alternate;
+        filter: drop-shadow(0 5px 4px rgb(90 48 65 / 18%));
+      }
+
+      .kitty-dancer:nth-child(2) { animation-delay: 150ms; }
+      .kitty-dancer:nth-child(3) { animation-delay: 300ms; }
+
+      .kitty-dancer .bow {
+        position: absolute;
+        top: -5px;
+        right: 0;
+        font-size: .42em;
+        transform: rotate(15deg);
+      }
+
+      @keyframes kitty-dance {
+        from { transform: translateY(0) rotate(-12deg); }
+        to { transform: translateY(-24px) rotate(12deg); }
+      }
+
       @media (max-width: 480px) {
-        .page { padding-top: 24px; }
-        .card { border-radius: 20px; }
+        .page { padding-top: 20px; }
+        .card { border-radius: 22px; }
         .answer-row { display: grid; grid-template-columns: 1fr; }
         input { width: 100%; }
         .answer-row .button { width: 100%; }
         .card-actions .button { flex: 1; }
       }
+
       @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        *, *::before, *::after {
+          scroll-behavior: auto !important;
+          transition-duration: .01ms !important;
+        }
       }
     </style>
   </head>
   <body>
     <div class="page">
       <header>
-        <div class="badge" aria-label="Second-grade math practice">⭐ Math practice · Grade 2</div>
+        <div class="kitty-badge" aria-label="Hello Kitty math practice">
+          <span class="mini-bow" aria-hidden="true"></span>
+          Hello Kitty Math
+        </div>
         <h1>Anica's Math Cards</h1>
-        <p>Practice addition and subtraction, then explore place value, skip counting, and equal groups!</p>
+        <p>Add and subtract with numbers from 1 to 20!</p>
       </header>
 
       <main>
         <div class="settings">
           <label for="operation">Practice</label>
           <select id="operation">
-            <option value="mixed">A little bit of everything</option>
-            <option value="addition">Addition within 100</option>
-            <option value="subtraction">Subtraction within 100</option>
-            <option value="place-value">Place value</option>
-            <option value="skip-counting">Skip counting</option>
-            <option value="equal-groups">Equal groups</option>
+            <option value="mixed">Addition and subtraction</option>
+            <option value="addition">Addition</option>
+            <option value="subtraction">Subtraction</option>
           </select>
         </div>
 
@@ -267,7 +460,7 @@
         </div>
 
         <section class="card" aria-labelledby="question">
-          <p class="card-label" id="card-label">Your next math question</p>
+          <p class="card-label" id="card-label">Kitty math challenge</p>
           <p class="question" id="question" aria-live="polite"></p>
           <form id="answer-form">
             <div class="answer-row">
@@ -276,6 +469,7 @@
                 type="number"
                 inputmode="numeric"
                 step="1"
+                min="0"
                 autocomplete="off"
                 aria-label="Your answer"
                 placeholder="Your answer"
@@ -291,10 +485,11 @@
             <button class="button next" id="next-card" type="button">Next card →</button>
           </div>
         </section>
-        <p class="encouragement">No timer, no finish line—just keep practicing and getting stronger! 💪</p>
+        <p class="encouragement">No timer, no rush—just keep practicing and have fun! 🎀</p>
       </main>
     </div>
-    <div class="fireworks" id="fireworks" aria-hidden="true"></div>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+    <div class="kitty-celebration" id="kitty-celebration" aria-hidden="true"></div>
 
     <script>
       const operationSelect = document.getElementById("operation");
@@ -306,78 +501,103 @@
       const revealedAnswer = document.getElementById("revealed-answer");
       const correctCountElement = document.getElementById("correct-count");
       const streakCountElement = document.getElementById("streak-count");
-      const fireworksElement = document.getElementById("fireworks");
+      const confettiElement = document.getElementById("confetti");
+      const kittyCelebrationElement = document.getElementById("kitty-celebration");
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
       let currentAnswer;
       let previousQuestion = "";
       let correctCount = 0;
       let streakCount = 0;
       let answeredCorrectly = false;
 
-      function launchFireworks() {
+      function launchConfetti() {
         if (reduceMotion.matches) return;
 
-        const colors = ["#f05252", "#f2bf45", "#4268c7", "#42a879", "#a05bd5"];
-        for (let burstIndex = 0; burstIndex < 3; burstIndex += 1) {
-          const burst = document.createElement("span");
-          burst.className = "firework-burst";
-          burst.style.left = `${25 + Math.random() * 50}vw`;
-          burst.style.top = `${22 + Math.random() * 45}vh`;
-
-          for (let particleIndex = 0; particleIndex < 12; particleIndex += 1) {
-            const particle = document.createElement("span");
-            const angle = (Math.PI * 2 * particleIndex) / 12;
-            const distance = 35 + Math.random() * 45;
-            particle.className = "firework-particle";
-            particle.style.setProperty("--particle-x", `${Math.cos(angle) * distance}px`);
-            particle.style.setProperty("--particle-y", `${Math.sin(angle) * distance}px`);
-            particle.style.setProperty("--particle-color", colors[Math.floor(Math.random() * colors.length)]);
-            burst.append(particle);
-          }
-
-          fireworksElement.append(burst);
-          window.setTimeout(() => burst.remove(), 800);
+        const colors = ["#ef4f91", "#ed2f43", "#ffe6a8", "#86c8ef", "#ad74c9"];
+        for (let pieceIndex = 0; pieceIndex < 24; pieceIndex += 1) {
+          const piece = document.createElement("span");
+          const angle = (Math.PI * 2 * pieceIndex) / 24;
+          const distance = 75 + Math.random() * 100;
+          piece.className = "confetti-piece";
+          piece.style.left = `${25 + Math.random() * 50}%`;
+          piece.style.top = `${28 + Math.random() * 35}%`;
+          piece.style.setProperty("--confetti-x", `${Math.cos(angle) * distance}px`);
+          piece.style.setProperty("--confetti-y", `${Math.sin(angle) * distance + 70}px`);
+          piece.style.setProperty("--confetti-color", colors[Math.floor(Math.random() * colors.length)]);
+          confettiElement.append(piece);
+          window.setTimeout(() => piece.remove(), 950);
         }
       }
 
-      function randomWholeNumber(maximum) {
-        return Math.floor(Math.random() * (maximum + 1));
+      function celebrateFiveInARow() {
+        if (reduceMotion.matches) return;
+
+        const colors = ["#ef4f91", "#ffe34f", "#86c8ef", "#ad74c9", "#ff8c42"];
+        for (let burstIndex = 0; burstIndex < 3; burstIndex += 1) {
+          const burst = document.createElement("span");
+          burst.className = "firework-burst";
+          burst.style.left = `${20 + burstIndex * 30}%`;
+          burst.style.top = `${18 + (burstIndex % 2) * 22}%`;
+
+          for (let sparkIndex = 0; sparkIndex < 16; sparkIndex += 1) {
+            const spark = document.createElement("span");
+            const angle = (Math.PI * 2 * sparkIndex) / 16;
+            const distance = 45 + Math.random() * 35;
+            spark.className = "firework-spark";
+            spark.style.setProperty("--spark-x", `${Math.cos(angle) * distance}px`);
+            spark.style.setProperty("--spark-y", `${Math.sin(angle) * distance}px`);
+            spark.style.setProperty("--spark-color", colors[Math.floor(Math.random() * colors.length)]);
+            burst.append(spark);
+          }
+
+          kittyCelebrationElement.append(burst);
+        }
+
+        const parade = document.createElement("div");
+        parade.className = "kitty-parade";
+        for (let kittyIndex = 0; kittyIndex < 3; kittyIndex += 1) {
+          const kitty = document.createElement("span");
+          const bow = document.createElement("span");
+          kitty.className = "kitty-dancer";
+          kitty.textContent = "🐱";
+          bow.className = "bow";
+          bow.textContent = "🎀";
+          kitty.append(bow);
+          parade.append(kitty);
+        }
+        kittyCelebrationElement.append(parade);
+        window.setTimeout(() => {
+          kittyCelebrationElement.replaceChildren();
+        }, 3000);
+      }
+
+      function randomBetweenOneAndTwenty() {
+        return Math.floor(Math.random() * 20) + 1;
       }
 
       function makeProblem(operation) {
-        let first;
-        let second;
+        let first = randomBetweenOneAndTwenty();
+        let second = randomBetweenOneAndTwenty();
         let answer;
         let question;
 
-        if (operation === "addition") {
-          first = randomWholeNumber(100);
-          second = randomWholeNumber(100 - first);
-          answer = first + second;
-          question = `${first} + ${second}`;
-        } else if (operation === "subtraction") {
-          first = randomWholeNumber(100);
-          second = randomWholeNumber(first);
+        if (operation === "subtraction") {
+          if (second > first) [first, second] = [second, first];
           answer = first - second;
           question = `${first} − ${second}`;
-        } else if (operation === "place-value") {
-          first = randomWholeNumber(99) + 1;
-          const tens = randomWholeNumber(1) === 1;
-          answer = tens ? Math.floor(first / 10) : first % 10;
-          question = `How many ${tens ? "tens" : "ones"} are in ${first}?`;
-        } else if (operation === "skip-counting") {
-          const step = [2, 5, 10][randomWholeNumber(2)];
-          first = randomWholeNumber(step === 10 ? 9 : 10) + 1;
-          answer = (first + 1) * step;
-          question = `${first * step - step}, ${first * step} ... what's next? (by ${step}s)`;
-        } else if (operation === "equal-groups") {
-          first = randomWholeNumber(5) + 2;
-          second = randomWholeNumber(5) + 2;
-          answer = first * second;
-          question = `${first} groups of ${second} = ?`;
+        } else if (operation === "addition") {
+          answer = first + second;
+          question = `${first} + ${second}`;
         } else {
-          const topics = ["addition", "addition", "subtraction", "subtraction", "place-value", "skip-counting", "equal-groups"];
-          return makeProblem(topics[randomWholeNumber(topics.length - 1)]);
+          if (Math.random() < 0.5) {
+            answer = first + second;
+            question = `${first} + ${second}`;
+          } else {
+            if (second > first) [first, second] = [second, first];
+            answer = first - second;
+            question = `${first} − ${second}`;
+          }
         }
 
         return { question, answer };
@@ -423,7 +643,11 @@
           streakCountElement.textContent = streakCount;
           feedbackElement.textContent = "That's right! Great work! 🎉";
           feedbackElement.className = "feedback correct";
-          launchFireworks();
+          launchConfetti();
+          if (streakCount % 5 === 0) {
+            feedbackElement.textContent = `${streakCount} in a row! Kitty dance party! 🎀`;
+            celebrateFiveInARow();
+          }
           answeredCorrectly = true;
           answerInput.disabled = true;
           checkButton.disabled = true;
@@ -438,6 +662,7 @@
       document.getElementById("show-answer").addEventListener("click", () => {
         revealedAnswer.textContent = `The answer is ${currentAnswer}.`;
       });
+
       document.getElementById("next-card").addEventListener("click", dealCard);
       operationSelect.addEventListener("change", dealCard);
       dealCard();
