@@ -2855,7 +2855,7 @@ const addBudgetItem = (budgetItem: BudgetData) =>{
                     onRequestClose={() => setShowTransactions(false)}
                   >
                     <View style={styles.centeredView}>
-                      <View style={styles.modalView}>
+                      <View style={[styles.modalView, styles.transactionHistoryModal]}>
                         <View style={styles.transactionHistoryHeader}>
                           <Text style={styles.modalText}>Transaction History</Text>
                           <Pressable
@@ -3234,6 +3234,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     padding: 24,
+  },
+  transactionHistoryModal: {
+    backgroundColor: '#F0F8FF',
   },
   budgetSwitcherScroll: {
     flexShrink: 1,
