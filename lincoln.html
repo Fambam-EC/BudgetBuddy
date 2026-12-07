@@ -577,6 +577,7 @@
             <option value="division">Division</option>
             <option value="addition">Addition</option>
             <option value="subtraction">Subtraction</option>
+            <option value="geography">Geography</option>
           </select>
           <label for="reward-game">Quest</label>
           <select id="reward-game">
@@ -600,9 +601,8 @@
             <div class="answer-row">
               <input
                 id="answer-input"
-                type="number"
-                inputmode="numeric"
-                step="1"
+                type="text"
+                inputmode="text"
                 autocomplete="off"
                 aria-label="Your answer"
                 placeholder="Your answer"
@@ -669,6 +669,38 @@
       const armorPieces = Array.from(knightElement.querySelectorAll("[data-armor]"));
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       const armorColors = ["#4268c7", "#ad5bd5", "#d34b64", "#27866b", "#d28a22"];
+      const geographyQuestions = [
+        { question: "Which continent do we live on?", answer: "North America" },
+        { question: "What is the largest ocean on Earth?", answer: "Pacific" },
+        { question: "Which continent is also the name of a country?", answer: "Australia" },
+        { question: "What imaginary line divides Earth into northern and southern halves?", answer: "Equator" },
+        { question: "What imaginary line divides Earth into eastern and western halves?", answer: "Prime Meridian" },
+        { question: "Which ocean is between Africa and Australia?", answer: "Indian" },
+        { question: "What is the capital of the United States?", answer: "Washington D.C." },
+        { question: "Which state is known as the Sunshine State?", answer: "Florida" },
+        { question: "Which state is farthest west in the continental United States?", answer: "California" },
+        { question: "Which state is the largest by area?", answer: "Alaska" },
+        { question: "What do we call a chain of mountains?", answer: "Mountain range" },
+        { question: "What is a large area of flat land called?", answer: "Plain" },
+        { question: "What is a low area between mountains or hills called?", answer: "Valley" },
+        { question: "What are the four major directions on a compass rose?", answer: "North South East West" },
+        { question: "Which continent contains the Sahara Desert?", answer: "Africa" },
+        { question: "Which continent contains the Amazon Rainforest?", answer: "South America" },
+        { question: "What is the largest continent?", answer: "Asia" },
+        { question: "What is the smallest continent?", answer: "Australia" },
+        { question: "Which country borders the United States to the north?", answer: "Canada" },
+        { question: "Which country borders the United States to the south?", answer: "Mexico" },
+        { question: "What do the lines of latitude measure north or south of?", answer: "Equator" },
+        { question: "What do the lines of longitude measure east or west of?", answer: "Prime Meridian" },
+        { question: "What kind of map shows mountains, rivers, and elevation?", answer: "Physical map" },
+        { question: "What kind of map shows borders and names of places?", answer: "Political map" },
+        { question: "What is a smaller river that flows into a larger river called?", answer: "Tributary" },
+        { question: "What natural resource is coal?", answer: "Fossil fuel" },
+        { question: "Which Great Lake is entirely within the United States?", answer: "Lake Michigan" },
+        { question: "What is the line where land meets an ocean called?", answer: "Coast" },
+        { question: "What is an area of land completely surrounded by water called?", answer: "Island" },
+        { question: "What is a large body of land surrounded by water on three sides called?", answer: "Peninsula" }
+      ];
       const questGames = {
         knight: {
           title: "Knight vs. Dragon",
@@ -828,7 +860,10 @@
         let answer;
         let question;
 
-        if (operation === "multiplication") {
+        if (operation === "geography") {
+          const item = geographyQuestions[randomWholeNumber(geographyQuestions.length - 1)];
+          return { question: item.question, answer: item.answer, subject: "geography" };
+        } else if (operation === "multiplication") {
           first = randomWholeNumber(12);
           second = randomWholeNumber(12);
           answer = first * second;
@@ -849,7 +884,7 @@
           answer = first - second;
           question = `${first} − ${second}`;
         } else {
-          const operations = ["multiplication", "division", "addition", "subtraction"];
+          const operations = ["multiplication", "division", "addition", "subtraction", "geography"];
           return makeProblem(operations[randomWholeNumber(operations.length - 1)]);
         }
 
@@ -869,6 +904,16 @@
         previousQuestion = problem.question;
         currentAnswer = problem.answer;
         questionElement.textContent = problem.question;
+        document.getElementById("card-label").textContent =
+          problem.subject === "geography" || selectedOperation === "geography"
+            ? "Your geography question"
+            : "Your next math fact";
+        answerInput.setAttribute(
+          "placeholder",
+          problem.subject === "geography" || selectedOperation === "geography"
+            ? "Type your answer"
+            : "Your answer"
+        );
         answerInput.value = "";
         answerInput.disabled = false;
         checkButton.disabled = false;
@@ -1002,14 +1047,36 @@
         event.preventDefault();
         if (answeredCorrectly) return;
 
-        const guess = answerInput.valueAsNumber;
-        if (!Number.isInteger(guess)) {
-          feedbackElement.textContent = "Type a whole-number answer first.";
-          feedbackElement.className = "feedback try-again";
-          return;
+        let guess;
+        let isCorrect;
+        if (typeof currentAnswer === "string") {
+          guess = answerInput.value.trim();
+          if (!guess) {
+            feedbackElement.textContent = "Type your geography answer first.";
+            feedbackElement.className = "feedback try-again";
+            return;
+          }
+          const normalize = (value) => value
+            .toLowerCase()
+            .replace(/[.]/g, "")
+            .replace(/\bwashington dc\b/g, "washington d.c.")
+            .replace(/[^a-z0-9\s]/g, "")
+            .replace(/\s+/g, " ")
+            .trim();
+          const normalizedGuess = normalize(guess);
+          const acceptedAnswers = Array.isArray(currentAnswer) ? currentAnswer : [currentAnswer];
+          isCorrect = acceptedAnswers.some((answer) => normalize(answer) === normalizedGuess);
+        } else {
+          guess = answerInput.valueAsNumber;
+          if (!Number.isInteger(guess)) {
+            feedbackElement.textContent = "Type a whole-number answer first.";
+            feedbackElement.className = "feedback try-again";
+            return;
+          }
+          isCorrect = guess === currentAnswer;
         }
 
-        if (guess === currentAnswer) {
+        if (isCorrect) {
           correctCount += 1;
           streakCount += 1;
           correctCountElement.textContent = correctCount;

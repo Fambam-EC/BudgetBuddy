@@ -669,6 +669,15 @@
       </header>
 
       <main>
+        <div class="reward-settings">
+          <label for="learning-mode">Learn</label>
+          <select id="learning-mode">
+            <option value="letters">ABC letters</option>
+            <option value="numbers">Numbers 1-10</option>
+            <option value="shapes">Shapes</option>
+            <option value="colors">Colors</option>
+          </select>
+        </div>
         <div class="stats" aria-label="Your learning score">
           <div class="stat"><strong id="correct-count">0</strong><span>letters learned</span></div>
           <div class="stat"><strong id="streak-count">0</strong><span>in a row</span></div>
@@ -742,6 +751,42 @@
         { upper: "Y", lower: "y", word: "yoyo", picture: "🪀" },
         { upper: "Z", lower: "z", word: "zebra", picture: "🦓" }
       ];
+      const numbers = [
+        { upper: "1", lower: "1", word: "one", picture: "⭐" },
+        { upper: "2", lower: "2", word: "two", picture: "⭐⭐" },
+        { upper: "3", lower: "3", word: "three", picture: "⭐⭐⭐" },
+        { upper: "4", lower: "4", word: "four", picture: "⭐⭐⭐⭐" },
+        { upper: "5", lower: "5", word: "five", picture: "⭐⭐⭐⭐⭐" },
+        { upper: "6", lower: "6", word: "six", picture: "6️⃣" },
+        { upper: "7", lower: "7", word: "seven", picture: "7️⃣" },
+        { upper: "8", lower: "8", word: "eight", picture: "8️⃣" },
+        { upper: "9", lower: "9", word: "nine", picture: "9️⃣" },
+        { upper: "10", lower: "10", word: "ten", picture: "🔟" }
+      ];
+      const shapes = [
+        { upper: "Circle", lower: "🔴", word: "circle", picture: "⭕" },
+        { upper: "Square", lower: "🟥", word: "square", picture: "◼️" },
+        { upper: "Triangle", lower: "▲", word: "triangle", picture: "🔺" },
+        { upper: "Star", lower: "⭐", word: "star", picture: "🌟" },
+        { upper: "Heart", lower: "♥️", word: "heart", picture: "💗" },
+        { upper: "Oval", lower: "🥚", word: "oval", picture: "◯" },
+        { upper: "Diamond", lower: "◆", word: "diamond", picture: "💎" },
+        { upper: "Rectangle", lower: "▬", word: "rectangle", picture: "▭" },
+        { upper: "Pentagon", lower: "⬟", word: "pentagon", picture: "⭐" },
+        { upper: "Hexagon", lower: "⬢", word: "hexagon", picture: "⬡" }
+      ];
+      const colors = [
+        { upper: "Red", lower: "🔴", word: "red", picture: "❤️" },
+        { upper: "Blue", lower: "🔵", word: "blue", picture: "💙" },
+        { upper: "Yellow", lower: "🟡", word: "yellow", picture: "⭐" },
+        { upper: "Green", lower: "🟢", word: "green", picture: "🍀" },
+        { upper: "Orange", lower: "🟠", word: "orange", picture: "🍊" },
+        { upper: "Purple", lower: "🟣", word: "purple", picture: "💜" },
+        { upper: "Pink", lower: "🩷", word: "pink", picture: "🌸" },
+        { upper: "Brown", lower: "🟤", word: "brown", picture: "🐻" },
+        { upper: "Black", lower: "⚫", word: "black", picture: "🐈‍⬛" },
+        { upper: "White", lower: "⚪", word: "white", picture: "☁️" }
+      ];
 
       const littleLetterElement = document.getElementById("little-letter");
       const choicesElement = document.getElementById("choices");
@@ -760,6 +805,7 @@
       const rewardBoardElement = document.getElementById("reward-board");
       const rewardCountElement = document.getElementById("reward-count");
       const rewardStatusElement = document.getElementById("reward-status");
+      const learningModeSelect = document.getElementById("learning-mode");
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       const rewardGames = {
         garden: {
@@ -1043,7 +1089,14 @@
           streakCountElement.textContent = streakCount;
           feedbackElement.textContent = "That's right! You found it! 🌟";
           feedbackElement.className = "feedback correct";
-          clueElement.textContent = `${targetLetter.upper} is for ${targetLetter.word} ${targetLetter.picture}`;
+          const learningMode = learningModeSelect.value;
+          clueElement.textContent = learningMode === "numbers"
+            ? `${targetLetter.upper} is ${targetLetter.word} ${targetLetter.picture}`
+            : learningMode === "shapes"
+              ? `That's a ${targetLetter.word}! ${targetLetter.picture}`
+              : learningMode === "colors"
+                ? `That's ${targetLetter.word}! ${targetLetter.picture}`
+                : `${targetLetter.upper} is for ${targetLetter.word} ${targetLetter.picture}`;
           choicesElement.querySelectorAll("button").forEach((button) => {
             button.disabled = true;
             if (button.textContent === targetLetter.upper) button.classList.add("right");
@@ -1067,7 +1120,15 @@
                 : `${streakCount} in a row! Added a ${reward.piece.label} to ${reward.game.title}. 🎀`;
           }
         } else {
-          feedbackElement.textContent = "No worries! Try another letter—your streak and rewards are safe.";
+          const learningMode = learningModeSelect.value;
+          feedbackElement.textContent =
+            learningMode === "numbers"
+              ? "No worries! Try another number—your streak and rewards are safe."
+              : learningMode === "shapes"
+                ? "No worries! Try another shape—your streak and rewards are safe."
+                : learningMode === "colors"
+                  ? "No worries! Try another color—your streak and rewards are safe."
+                  : "No worries! Try another letter—your streak and rewards are safe.";
           feedbackElement.className = "feedback try-again";
           const wrongButton = Array.from(choicesElement.querySelectorAll("button"))
             .find((button) => button.textContent === letter.upper);
@@ -1076,9 +1137,15 @@
       }
 
       function dealLetter() {
-        let nextLetter = alphabet[Math.floor(Math.random() * alphabet.length)];
+        const learningMode = learningModeSelect.value;
+        const lessonItems =
+          learningMode === "numbers" ? numbers :
+          learningMode === "shapes" ? shapes :
+          learningMode === "colors" ? colors :
+          alphabet;
+        let nextLetter = lessonItems[Math.floor(Math.random() * lessonItems.length)];
         while (nextLetter.upper === previousLetter) {
-          nextLetter = alphabet[Math.floor(Math.random() * alphabet.length)];
+          nextLetter = lessonItems[Math.floor(Math.random() * lessonItems.length)];
         }
         targetLetter = nextLetter;
         previousLetter = targetLetter.upper;
@@ -1091,7 +1158,7 @@
 
         const options = [targetLetter];
         while (options.length < 3) {
-          const choice = alphabet[Math.floor(Math.random() * alphabet.length)];
+          const choice = lessonItems[Math.floor(Math.random() * lessonItems.length)];
           if (!options.includes(choice)) options.push(choice);
         }
 
@@ -1101,7 +1168,12 @@
           button.className = "choice";
           button.type = "button";
           button.textContent = letter.upper;
-          button.setAttribute("aria-label", `Letter ${letter.upper}`);
+          button.setAttribute("aria-label",
+            learningMode === "numbers" ? `Number ${letter.upper}` :
+            learningMode === "shapes" ? `Shape ${letter.upper}` :
+            learningMode === "colors" ? `Color ${letter.upper}` :
+            `Letter ${letter.upper}`
+          );
           button.addEventListener("click", () => chooseAnswer(letter));
           choicesElement.append(button);
         });
@@ -1109,12 +1181,48 @@
 
       hearButton.addEventListener("click", () => {
         window.speechSynthesis.cancel();
+        const learningMode = learningModeSelect.value;
         window.speechSynthesis.speak(new SpeechSynthesisUtterance(
-          `${targetLetter.upper}. ${targetLetter.word}.`
+          learningMode === "numbers"
+            ? `${targetLetter.word}. ${targetLetter.upper}.`
+            : learningMode === "shapes"
+              ? `${targetLetter.word}.`
+              : learningMode === "colors"
+                ? `${targetLetter.word}.`
+                : `${targetLetter.upper}. ${targetLetter.word}.`
         ));
       });
 
       rewardGameSelect.addEventListener("change", renderRewardGame);
+      learningModeSelect.addEventListener("change", () => {
+        const learningMode = learningModeSelect.value;
+        document.querySelector(".card-label").textContent =
+          learningMode === "numbers" ? "Which number matches?" :
+          learningMode === "shapes" ? "Which shape is this?" :
+          learningMode === "colors" ? "Which color is this?" :
+          "Which big letter matches?";
+        document.querySelector(".prompt").textContent =
+          learningMode === "numbers" ? "Tap the matching number!" :
+          learningMode === "shapes" ? "Tap the matching shape name!" :
+          learningMode === "colors" ? "Tap the matching color name!" :
+          "Tap the matching uppercase letter!";
+        hearButton.textContent =
+          learningMode === "numbers" ? "Hear the number" :
+          learningMode === "shapes" ? "Hear the shape" :
+          learningMode === "colors" ? "Hear the color" :
+          "Hear the letter";
+        document.querySelector(".stats .stat span").textContent =
+          learningMode === "letters" ? "letters learned" :
+          learningMode === "numbers" ? "numbers learned" :
+          learningMode === "shapes" ? "shapes learned" :
+          "colors learned";
+        document.querySelector(".encouragement").textContent =
+          learningMode === "letters" ? "Every letter is a new little adventure! 🌈" :
+          learningMode === "numbers" ? "Every number is a new little adventure! 🌈" :
+          learningMode === "shapes" ? "Every shape is a new little adventure! 🌈" :
+          "Every color is a new little adventure! 🌈";
+        dealLetter();
+      });
       nextButton.addEventListener("click", dealLetter);
       renderRewardGame();
       dealLetter();
