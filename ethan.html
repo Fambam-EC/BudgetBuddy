@@ -542,6 +542,70 @@
         font-size: 0.9rem;
       }
 
+      .doom-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 220px;
+        gap: 1rem;
+        align-items: stretch;
+      }
+
+      .doom-frame-wrap {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 16 / 10;
+        min-height: 380px;
+        border: 1px solid #414437;
+        border-radius: 3px;
+        background: #080908;
+      }
+
+      .doom-frame-wrap iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+
+      .doom-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1.35rem;
+        border: 1px solid var(--line);
+        background: var(--panel);
+      }
+
+      .doom-controls h3 {
+        margin-bottom: 0.25rem;
+        font-family: var(--serif);
+        font-size: 1.35rem;
+        font-weight: 400;
+      }
+
+      .doom-controls p {
+        margin-bottom: 0;
+        color: var(--muted);
+        font-size: 0.86rem;
+      }
+
+      .doom-controls kbd {
+        display: inline-block;
+        min-width: 1.7em;
+        margin: 0 0.15em 0.25em 0;
+        padding: 0.15rem 0.35rem;
+        border: 1px solid #626449;
+        border-bottom-width: 3px;
+        border-radius: 4px;
+        background: #24271f;
+        color: var(--ink);
+        font-size: 0.78rem;
+        text-align: center;
+      }
+
+      .doom-controls .button {
+        width: 100%;
+        margin-top: auto;
+      }
+
       .contact-section {
         padding-block: 5rem 4.5rem;
         border-top: 1px solid var(--line);
@@ -627,6 +691,14 @@
           grid-template-columns: 1fr;
         }
 
+        .doom-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .doom-frame-wrap {
+          min-height: 300px;
+        }
+
         .education-card {
           min-height: 250px;
         }
@@ -656,6 +728,11 @@
 
         .nav .nav-contact {
           padding: 0.5rem 0.7rem;
+        }
+
+        .doom-frame-wrap {
+          aspect-ratio: 4 / 3;
+          min-height: 270px;
         }
 
         .hero {
@@ -698,6 +775,7 @@
       <nav class="nav" aria-label="Main navigation">
         <a href="#career">Career</a>
         <a href="#toolkit">Toolkit</a>
+        <a href="#doom">Doom</a>
         <a class="nav-contact" href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
       </nav>
     </header>
@@ -854,6 +932,44 @@
           of building practical, user-centered products that solve real developer problems while staying grounded in
           reliability, performance, and thoughtful product design.
         </p>
+      </section>
+
+      <section class="shell section" id="doom" aria-labelledby="doom-title">
+        <div class="section-heading">
+          <p class="section-index">04 / The break room</p>
+          <h2 id="doom-title">Play Doom in your browser.</h2>
+        </div>
+        <div class="doom-layout">
+          <div class="doom-frame-wrap">
+            <iframe
+              title="Playable Doom browser game"
+              src="https://js-dos.com/games/doom.exe.html"
+              allow="autoplay; fullscreen"
+              allowfullscreen
+              loading="lazy"
+            ></iframe>
+          </div>
+          <aside class="doom-controls" aria-label="Doom controls and launch link">
+            <div>
+              <h3>Controls</h3>
+              <p>
+                <kbd>↑</kbd><kbd>↓</kbd> Move<br>
+                <kbd>←</kbd><kbd>→</kbd> Turn<br>
+                <kbd>Ctrl</kbd> Fire<br>
+                <kbd>Space</kbd> Use
+              </p>
+            </div>
+            <p>Touch-friendly emulators may provide on-screen controls. Landscape mode works best on phones.</p>
+            <a
+              class="button"
+              href="https://js-dos.com/games/doom.exe.html"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open fullscreen <span aria-hidden="true">↗</span>
+            </a>
+          </aside>
+        </div>
       </section>
 
       <section class="shell contact-section" id="contact" aria-labelledby="contact-title">
