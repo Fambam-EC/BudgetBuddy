@@ -178,6 +178,44 @@
       }
       .button.secondary:hover { background: #e8edff; }
       .button.next { background: #f2bf45; color: #443513; }
+      .study-section {
+        margin-top: 18px;
+        padding: clamp(18px, 5vw, 28px);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: rgb(255 255 255 / 78%);
+      }
+      .study-section h2 {
+        margin: 0 0 6px;
+        color: var(--ink);
+        text-align: center;
+      }
+      .study-section > p {
+        margin: 0 0 16px;
+        color: var(--muted);
+        text-align: center;
+      }
+      .study-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 10px;
+      }
+      .study-card {
+        padding: 14px;
+        border: 1px solid #e1e7f4;
+        border-radius: 13px;
+        background: #fff;
+      }
+      .study-card dt {
+        color: var(--blue-dark);
+        font-size: .87rem;
+        font-weight: 800;
+      }
+      .study-card dd {
+        margin: 7px 0 0;
+        color: var(--ink);
+        line-height: 1.35;
+      }
       .button.next:hover { background: #e5ae2e; }
 
       .feedback {
@@ -578,6 +616,7 @@
             <option value="addition">Addition</option>
             <option value="subtraction">Subtraction</option>
             <option value="geography">Geography</option>
+            <option value="wisconsin-history">Wisconsin History</option>
           </select>
           <label for="reward-game">Quest</label>
           <select id="reward-game">
@@ -617,6 +656,11 @@
             <button class="button secondary" id="show-answer" type="button">Show answer</button>
             <button class="button next" id="next-card" type="button">Next card →</button>
           </div>
+        </section>
+        <section class="study-section" aria-labelledby="study-title">
+          <h2 id="study-title">Wisconsin History Study Questions</h2>
+          <p>Questions and answers from the study sheets.</p>
+          <dl class="study-grid" id="study-grid"></dl>
         </section>
         <section class="reward-card" aria-labelledby="reward-title">
           <h2 id="reward-title">Knight vs. Dragon</h2>
@@ -701,6 +745,38 @@
         { question: "What is an area of land completely surrounded by water called?", answer: "Island" },
         { question: "What is a large body of land surrounded by water on three sides called?", answer: "Peninsula" }
       ];
+      const wisconsinHistoryQuestions = [
+        { question: "What tools and activities did the Ho-Chunk Indians use and do?", answer: "They lived in wigwams, used stone tools, lived in rock shelters, and hunted and fished." },
+        { question: "Which early Wisconsin people used bows and arrows and lived in keyhole-shaped houses?", answer: "Woodland Indians" },
+        { question: "Which people built mounds and made pottery, spears, and dugout canoes?", answer: "Woodland Indians" },
+        { question: "Which people built longhouses and wore deerskin clothing?", answer: "The Iroquois" },
+        { question: "Which people built an entire city called Azatlan?", answer: "Mississippian Indians" },
+        { question: "Which people lived near the Gulf of Mexico and had a chiefdom ruled by Grand Moundsmen?", answer: "Mississippian Indians" },
+        { question: "Who was the French explorer sent to find a route to China and found Wisconsin instead?", answer: "Jean Nicolet" },
+        { question: "In what year did Jean Nicolet explore Wisconsin?", answer: "1634" },
+        { question: "Which French explorer traveled down the Fox and Wisconsin Rivers in 1673?", answer: "Father Jacques Marquette" },
+        { question: "Who helped Father Marquette travel down the Wisconsin and Mississippi Rivers?", answer: "Louis Joliet" },
+        { question: "Who traveled with Louis Joliet and a mapmaker named Father Marquette?", answer: "Jean Nicolet" },
+        { question: "Which French-Canadian men paddled and trapped during the fur trade?", answer: "Voyageurs" },
+        { question: "What did French Fur Traders use to haul cargo from place to place?", answer: "Canoes" },
+        { question: "What did French Fur Traders use to haul furs and trade goods?", answer: "Birch-bark canoes" },
+        { question: "What type of fur did traders want most, and why?", answer: "Beaver fur, because it was used to make top hats." },
+        { question: "What did French Fur Traders and birch-bark canoes carry?", answer: "Furs and trade goods" },
+        { question: "What did fur traders carry with them from Canada to Wisconsin?", answer: "Goods to trade" },
+        { question: "What is the name of the important trading post in Wisconsin near the Mississippi River?", answer: "Prairie du Chien" },
+        { question: "What body of water was called the \"Great River\" and found by Father Marquette?", answer: "Mississippi River" },
+        { question: "Who controlled the fur trade in Wisconsin in 1763?", answer: "Great Britain" },
+        { question: "Who controlled the fur trade in Wisconsin after the Revolutionary War?", answer: "The United States" },
+        { question: "Who controlled the fur trade in Wisconsin in 1781?", answer: "The British" },
+        { question: "Who controlled the fur trade in Wisconsin in 1812?", answer: "Americans" }
+      ];
+      const studyGrid = document.getElementById("study-grid");
+      wisconsinHistoryQuestions.forEach(({ question, answer }) => {
+        const card = document.createElement("div");
+        card.className = "study-card";
+        card.innerHTML = `<dt>${question}</dt><dd><strong>Answer:</strong> ${answer}</dd>`;
+        studyGrid.append(card);
+      });
       const questGames = {
         knight: {
           title: "Knight vs. Dragon",
@@ -863,6 +939,9 @@
         if (operation === "geography") {
           const item = geographyQuestions[randomWholeNumber(geographyQuestions.length - 1)];
           return { question: item.question, answer: item.answer, subject: "geography" };
+        } else if (operation === "wisconsin-history") {
+          const item = wisconsinHistoryQuestions[randomWholeNumber(wisconsinHistoryQuestions.length - 1)];
+          return { question: item.question, answer: item.answer, subject: "wisconsin-history" };
         } else if (operation === "multiplication") {
           first = randomWholeNumber(12);
           second = randomWholeNumber(12);
@@ -884,7 +963,7 @@
           answer = first - second;
           question = `${first} − ${second}`;
         } else {
-          const operations = ["multiplication", "division", "addition", "subtraction", "geography"];
+          const operations = ["multiplication", "division", "addition", "subtraction", "geography", "wisconsin-history"];
           return makeProblem(operations[randomWholeNumber(operations.length - 1)]);
         }
 
@@ -907,10 +986,13 @@
         document.getElementById("card-label").textContent =
           problem.subject === "geography" || selectedOperation === "geography"
             ? "Your geography question"
+            : problem.subject === "wisconsin-history" || selectedOperation === "wisconsin-history"
+            ? "Your Wisconsin history question"
             : "Your next math fact";
         answerInput.setAttribute(
           "placeholder",
-          problem.subject === "geography" || selectedOperation === "geography"
+          problem.subject === "geography" || selectedOperation === "geography" ||
+          problem.subject === "wisconsin-history" || selectedOperation === "wisconsin-history"
             ? "Type your answer"
             : "Your answer"
         );
@@ -1052,7 +1134,7 @@
         if (typeof currentAnswer === "string") {
           guess = answerInput.value.trim();
           if (!guess) {
-            feedbackElement.textContent = "Type your geography answer first.";
+            feedbackElement.textContent = "Type your study answer first.";
             feedbackElement.className = "feedback try-again";
             return;
           }
