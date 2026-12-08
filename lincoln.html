@@ -746,35 +746,36 @@
         { question: "What is a large body of land surrounded by water on three sides called?", answer: "Peninsula" }
       ];
       const wisconsinHistoryQuestions = [
-        { question: "What tools and activities did the Ho-Chunk Indians use and do?", answer: "They lived in wigwams, used stone tools, lived in rock shelters, and hunted and fished." },
-        { question: "Which early Wisconsin people used bows and arrows and lived in keyhole-shaped houses?", answer: "Woodland Indians" },
-        { question: "Which people built mounds and made pottery, spears, and dugout canoes?", answer: "Woodland Indians" },
-        { question: "Which people built longhouses and wore deerskin clothing?", answer: "The Iroquois" },
-        { question: "Which people built an entire city called Azatlan?", answer: "Mississippian Indians" },
-        { question: "Which people lived near the Gulf of Mexico and had a chiefdom ruled by Grand Moundsmen?", answer: "Mississippian Indians" },
-        { question: "Who was the French explorer sent to find a route to China and found Wisconsin instead?", answer: "Jean Nicolet" },
-        { question: "In what year did Jean Nicolet explore Wisconsin?", answer: "1634" },
-        { question: "Which French explorer traveled down the Fox and Wisconsin Rivers in 1673?", answer: "Father Jacques Marquette" },
-        { question: "Who helped Father Marquette travel down the Wisconsin and Mississippi Rivers?", answer: "Louis Joliet" },
-        { question: "Who traveled with Louis Joliet and a mapmaker named Father Marquette?", answer: "Jean Nicolet" },
-        { question: "Which French-Canadian men paddled and trapped during the fur trade?", answer: "Voyageurs" },
-        { question: "What did French Fur Traders use to haul cargo from place to place?", answer: "Canoes" },
-        { question: "What did French Fur Traders use to haul furs and trade goods?", answer: "Birch-bark canoes" },
-        { question: "What type of fur did traders want most, and why?", answer: "Beaver fur, because it was used to make top hats." },
-        { question: "What did French Fur Traders and birch-bark canoes carry?", answer: "Furs and trade goods" },
-        { question: "What did fur traders carry with them from Canada to Wisconsin?", answer: "Goods to trade" },
-        { question: "What is the name of the important trading post in Wisconsin near the Mississippi River?", answer: "Prairie du Chien" },
-        { question: "What body of water was called the \"Great River\" and found by Father Marquette?", answer: "Mississippi River" },
-        { question: "Who controlled the fur trade in Wisconsin in 1763?", answer: "Great Britain" },
-        { question: "Who controlled the fur trade in Wisconsin after the Revolutionary War?", answer: "The United States" },
-        { question: "Who controlled the fur trade in Wisconsin in 1781?", answer: "The British" },
-        { question: "Who controlled the fur trade in Wisconsin in 1812?", answer: "Americans" }
+        { question: "The ______ lived right after the ice age, lived in rock shelters, used stone tools, and hunted the wooly mammoth.", answer: "Paleo-Indians" },
+        { question: "The ______ had better stone tools, lived in wigwams, used an atlatl to throw spears, and made “dugout” canoes.", answer: "Archaic Indians" },
+        { question: "The ______ used the bow and arrow, built keyhole houses (which is a wigwam like an igloo with small tunnel to enter), built effigy mounds, and built birchbark canoes.", answer: "Woodland Indians" },
+        { question: "The ______ built an entire city, called Aztalan. The entire city was surrounded by 16 foot walls with guard towers. They built different homes made from clay with grass roofs. They also built platform mounds for their chiefs to live on.", answer: "Mississippian Indians" },
+        { question: "The ______ built longhouses which were like wigwams, but much bigger. They were excellent farmers and craftsmen and built amazing pottery.", answer: "Oneota Indians" },
+        { question: "In 1634, the French Explorer, ______ visited Indian people near Green Bay. He was sent to find a shorter route to China and found the land of Wisconsin instead.", answer: "Jean Nicolet" },
+        { question: "This famous mapmaker traveled down the Fox and Wisconsin Rivers with a Jesuit priest and discovered the upper Mississippi River.", answer: "Louis Joliet" },
+        { question: "This famous Jesuit Priest traveled with a mapmaker exploring Wisconsin and the Mississippi River.", answer: "Father Jacques Marquette" },
+        { question: "What is the name of the important trading post found where the Wisconsin River joins the Mississippi River?", answer: "Prairie Du Chien" },
+        { question: "Extra Credit point - What is the name of the Wisconsin State Park that overlooks the Wisconsin and Mississippi rivers joining?", answer: "Wyalusing State Park" },
+        { question: "What have historians called the series of battles between the French and the British fought over the control of trading forts and water highways in the midwest and Canada? This war was mainly fought over the fur trade.", answer: "The French and Indian War" },
+        { question: "Who controlled the Wisconsin Fur Trade (FIRST) before 1763?", answer: "France - the French" },
+        { question: "Who controlled the fur trade in Wisconsin between 1763 - 1814? (SECOND)", answer: "England - The British" },
+        { question: "Who controlled the fur trade in Wisconsin after the War of 1812? (LAST)", answer: "United States - Americans" },
+        { question: "What type of fur did fur traders want more than any other type of fur, and why?", answer: "Beaver fur, to make top hats" },
+        { question: "What were French Fur Traders called?", answer: "Voyageurs" },
+        { question: "What did French Fur Traders use to haul their furs from place to place?", answer: "Birch Bark Canoes" },
+        { question: "What is it called when Fur Traders would carry their canoes around waterfalls or between rivers?", answer: "Portage" }
       ];
       const studyGrid = document.getElementById("study-grid");
       wisconsinHistoryQuestions.forEach(({ question, answer }) => {
         const card = document.createElement("div");
+        const prompt = document.createElement("dt");
+        const response = document.createElement("dd");
+        const answerLabel = document.createElement("strong");
         card.className = "study-card";
-        card.innerHTML = `<dt>${question}</dt><dd><strong>Answer:</strong> ${answer}</dd>`;
+        prompt.textContent = question;
+        answerLabel.textContent = "Answer: ";
+        response.append(answerLabel, document.createTextNode(answer));
+        card.append(prompt, response);
         studyGrid.append(card);
       });
       const questGames = {
