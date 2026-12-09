@@ -295,6 +295,18 @@
         font-size: .92rem;
         font-weight: 700;
       }
+      .reward-scene:focus {
+        outline: 3px solid #e09e28;
+        outline-offset: 3px;
+      }
+      .battle-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .battle-actions[hidden] { display: none; }
       .reward-scene[hidden], .quest-board[hidden], .quest-template[hidden], .quest-count[hidden] { display: none; }
       .reward-scene {
         position: relative;
@@ -667,7 +679,7 @@
           <p class="reward-message" id="reward-message" role="status" aria-live="polite">
             Get 5 correct in a row to earn an armor piece. Collect all 4!
           </p>
-          <div class="reward-scene" id="reward-scene">
+          <div class="reward-scene" id="reward-scene" role="group" aria-label="Knight vs. Dragon battle scene" tabindex="-1">
             <svg class="knight" id="knight" viewBox="0 0 130 150" role="img" aria-label="Knight with 0 of 4 armor pieces">
               <circle class="knight-base" cx="66" cy="25" r="12"/>
               <path class="knight-base" d="M56 35h25l9 15 8 8-7 12-9-5-3 20H45l-4-20-9 5-7-12 13-9z"/>
@@ -681,6 +693,10 @@
             <span class="dragon" aria-hidden="true">🐉</span>
             <span class="slash" aria-hidden="true"></span>
             <span class="battle-victory" aria-hidden="true">DRAGON DEFEATED!</span>
+          </div>
+          <div class="battle-actions" id="battle-actions" hidden>
+            <button class="button secondary" id="retry-battle" type="button">Replay battle</button>
+            <button class="button next" id="close-battle" type="button">Close and keep learning</button>
           </div>
           <div class="quest-template" id="quest-template" role="img" aria-label="Quest construction template" hidden></div>
           <div class="quest-board" id="quest-board" role="list" aria-label="Quest rewards" hidden></div>
@@ -704,6 +720,9 @@
       const fireworksElement = document.getElementById("fireworks");
       const rewardMessage = document.getElementById("reward-message");
       const rewardScene = document.getElementById("reward-scene");
+      const battleActions = document.getElementById("battle-actions");
+      const retryBattleButton = document.getElementById("retry-battle");
+      const closeBattleButton = document.getElementById("close-battle");
       const knightElement = document.getElementById("knight");
       const rewardGameSelect = document.getElementById("reward-game");
       const rewardTitleElement = document.getElementById("reward-title");
@@ -855,6 +874,7 @@
       let armorPieceCount = 0;
       let battleInProgress = false;
       let battleTimeout;
+      let battleAnimationFrame;
       let finaleTimeout;
 
       function launchFireworks() {
@@ -1015,6 +1035,7 @@
         rewardTitleElement.textContent = game.title;
         rewardMessage.textContent = game.status;
         rewardScene.hidden = !isKnightQuest;
+        battleActions.hidden = !isKnightQuest || !battleInProgress;
         questTemplateElement.hidden = !isBuildingQuest;
         questBoardElement.hidden = isKnightQuest || isBuildingQuest;
         questCountElement.hidden = isKnightQuest;
@@ -1070,9 +1091,33 @@
         knightElement.setAttribute("aria-label", `Knight with ${armorPieceCount} of 4 armor pieces`);
       }
 
+      function focusRewardSpot(element, smooth = true) {
+        element.focus({ preventScroll: true });
+        element.scrollIntoView({
+          behavior: smooth && !reduceMotion.matches ? "smooth" : "auto",
+          block: "center"
+        });
+      }
+
+      function playBattleAnimation() {
+        questGames.knight.status = "Your knight charges at the dragon!";
+        renderQuest();
+        focusRewardSpot(rewardScene, false);
+        if (battleAnimationFrame !== undefined) window.cancelAnimationFrame(battleAnimationFrame);
+        rewardScene.classList.remove("battle");
+        battleAnimationFrame = window.requestAnimationFrame(() => {
+          rewardScene.classList.add("battle");
+          battleAnimationFrame = undefined;
+        });
+      }
+
       function resetArmorQuest() {
         armorPieceCount = 0;
         battleInProgress = false;
+        if (battleAnimationFrame !== undefined) {
+          window.cancelAnimationFrame(battleAnimationFrame);
+          battleAnimationFrame = undefined;
+        }
         rewardScene.classList.remove("battle");
         rewardScene.style.setProperty(
           "--armor-color",
@@ -1106,9 +1151,6 @@
           }
 
           battleInProgress = true;
-          rewardScene.classList.remove("battle");
-          void rewardScene.offsetWidth;
-          rewardScene.classList.add("battle");
           game.status = "Your knight charges at the dragon!";
           renderQuest();
           return { gameId, game, pieceLabel: "dragon battle", completed: true, battle: true };
@@ -1169,6 +1211,16 @@
           launchFireworks();
           const reward = rewardForStreak();
           if (reward) {
+            if (reward.battle) {
+              playBattleAnimation();
+            } else {
+              const rewardSpot = rewardGameSelect.value === "knight"
+                ? rewardScene
+                : questTemplateElement.hidden
+                  ? questBoardElement
+                  : questTemplateElement;
+              focusRewardSpot(rewardSpot);
+            }
             const grandFinale = streakCount === 25;
             const finaleMessage = reward.battle && reward.game.battleStreakMessage
               ? reward.game.battleStreakMessage
@@ -1179,15 +1231,11 @@
                 renderQuest();
                 feedbackElement.textContent = finaleMessage;
                 launchGrandFinale(reward.gameId);
-                battleTimeout = window.setTimeout(resetArmorQuest, 5500);
               }, 1500);
             } else if (grandFinale) {
               reward.game.status = `${reward.game.status} ${finaleMessage}`;
               renderQuest();
               launchGrandFinale(reward.gameId);
-            }
-            if (reward.battle && !grandFinale) {
-              battleTimeout = window.setTimeout(resetArmorQuest, 1500);
             }
             feedbackElement.textContent = grandFinale
               ? reward.battle
@@ -1210,6 +1258,13 @@
 
       document.getElementById("show-answer").addEventListener("click", () => {
         revealedAnswer.textContent = `The answer is ${currentAnswer}.`;
+      });
+
+      retryBattleButton.addEventListener("click", playBattleAnimation);
+      closeBattleButton.addEventListener("click", () => {
+        window.clearTimeout(battleTimeout);
+        battleTimeout = undefined;
+        resetArmorQuest();
       });
       document.getElementById("next-card").addEventListener("click", dealCard);
       operationSelect.addEventListener("change", dealCard);

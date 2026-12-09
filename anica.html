@@ -363,6 +363,10 @@
       .reward-board[data-game="gems"] { background: linear-gradient(#e9eaff, #f8e6ff); }
       .reward-board[data-game="balloon"] { background: linear-gradient(#dff5ff, #fff1d9); }
       .reward-board[hidden], .build-scene[hidden] { display: none; }
+      .reward-board:focus, .build-scene:focus {
+        outline: 3px solid #e09e28;
+        outline-offset: 3px;
+      }
 
       .build-scene {
         display: flex;
@@ -750,8 +754,8 @@
         <section class="reward-card" aria-labelledby="reward-title">
           <h2 id="reward-title"></h2>
           <p class="reward-description" id="reward-description"></p>
-          <div class="build-scene" id="build-scene" role="img" aria-label="Reward construction scene"></div>
-          <div class="reward-board" id="reward-board" role="list" aria-label="Rewards collected" hidden></div>
+          <div class="build-scene" id="build-scene" role="img" aria-label="Reward construction scene" tabindex="-1"></div>
+          <div class="reward-board" id="reward-board" role="list" aria-label="Rewards collected" tabindex="-1" hidden></div>
           <p class="reward-count" id="reward-count"></p>
           <p class="reward-status" id="reward-status" role="status" aria-live="polite"></p>
         </section>
@@ -1043,6 +1047,15 @@
         return { game, gameId, piece, completed };
       }
 
+      function focusRewardSpot() {
+        const rewardSpot = buildSceneElement.hidden ? rewardBoardElement : buildSceneElement;
+        rewardSpot.focus({ preventScroll: true });
+        rewardSpot.scrollIntoView({
+          behavior: reduceMotion.matches ? "auto" : "smooth",
+          block: "center"
+        });
+      }
+
       function randomBetweenOneAndTwenty() {
         return Math.floor(Math.random() * 20) + 1;
       }
@@ -1117,6 +1130,7 @@
           launchConfetti();
           if (streakCount % 5 === 0) {
             const reward = addRewardForStreak();
+            focusRewardSpot();
             const grandFinale = streakCount === 25;
             if (grandFinale) {
               reward.game.status = `${reward.game.status} ${reward.game.grandStreakMessage}`;
