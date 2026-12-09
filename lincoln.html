@@ -334,8 +334,11 @@
         stroke-linejoin: round;
         opacity: .16;
         transition: opacity 250ms ease;
+        transform-box: fill-box;
+        transform-origin: center;
       }
       .armor-piece.earned { opacity: 1; }
+      .armor-piece.earned.new-armor { animation: armor-award 1000ms cubic-bezier(.2, 1.4, .4, 1) both; }
       .knight-sword { fill: #dce7f1; stroke: #34425c; stroke-width: 3; stroke-linejoin: round; }
       .dragon {
         margin-bottom: 12px;
@@ -474,6 +477,29 @@
         filter: drop-shadow(0 5px 5px rgb(35 49 75 / 22%));
       }
       .quest-build-piece.new-piece { animation: quest-piece-in 650ms cubic-bezier(.2, 1.4, .4, 1) both; }
+      .quest-template.celebrating .quest-build-stage[data-game="rocket"] { animation: rocket-launch 1500ms cubic-bezier(.2, .8, .2, 1) both; }
+      .quest-template.celebrating .quest-build-stage[data-game="rocket"] .slot-1 { animation: rocket-liftoff 1500ms cubic-bezier(.2, .8, .2, 1) both; }
+      .quest-template.celebrating .quest-build-stage[data-game="rocket"] .slot-2 { animation: rocket-flames 650ms ease-in-out 2; }
+      .quest-template.celebrating .quest-build-stage[data-game="rocket"]::after {
+        position: absolute;
+        bottom: 0;
+        left: 47%;
+        width: 18px;
+        height: 58%;
+        border-radius: 50%;
+        background: linear-gradient(transparent, #ffd45b 35%, #f47e45 82%, transparent);
+        content: "";
+        opacity: 0;
+      }
+      .quest-template.celebrating .quest-build-stage[data-game="rocket"]::after { animation: rocket-exhaust 900ms ease-out both; }
+      .quest-board.celebrating[data-game="treasure"] { animation: treasure-reveal 1400ms ease-in-out both; }
+      .quest-board.celebrating[data-game="treasure"] .quest-token { animation: treasure-sparkle 1100ms ease-in-out both; }
+      .quest-template.celebrating .quest-build-stage[data-game="rally"] { animation: rally-rush 1400ms ease-in-out both; }
+      .quest-template.celebrating .quest-build-stage[data-game="rally"] .slot-1 { animation: rally-drive 1400ms ease-in-out both; }
+      .quest-template.celebrating .quest-build-stage[data-game="rally"] .slot-2 { animation: rally-tire 1000ms ease-in-out both; }
+      .quest-template.celebrating .quest-build-stage[data-game="castle"] { animation: castle-unveil 1400ms ease-in-out both; }
+      .quest-template.celebrating .quest-build-stage[data-game="castle"] .slot-3 { animation: castle-tower 1100ms cubic-bezier(.2, .8, .2, 1) both; }
+      .quest-template.celebrating .quest-build-stage[data-game="castle"] .slot-4 { animation: castle-flag 900ms ease-in-out 350ms both; }
       .quest-build-stage[data-game="rocket"] .slot-1 { left: 39%; top: 8%; }
       .quest-build-stage[data-game="rocket"] .slot-2 { left: 40%; bottom: -6%; }
       .quest-build-stage[data-game="rocket"] .slot-3 { top: 4%; right: 9%; }
@@ -493,6 +519,64 @@
         0% { opacity: 0; transform: translateY(-45px) scale(.35) rotate(-18deg); }
         65% { opacity: 1; transform: translateY(8px) scale(1.2) rotate(8deg); }
         100% { transform: translateY(0) scale(1) rotate(0); }
+      }
+      @keyframes armor-award {
+        0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); }
+        35% { transform: translateY(-8px) scale(1.45); filter: drop-shadow(0 0 8px #ffe16b); }
+        65% { transform: translateY(2px) scale(.92); filter: drop-shadow(0 0 5px #ffe16b); }
+      }
+      @keyframes rocket-launch {
+        0%, 100% { filter: brightness(1); }
+        35%, 65% { filter: brightness(1.3); }
+      }
+      @keyframes rocket-liftoff {
+        0%, 15% { transform: translateY(0) scale(1); }
+        55% { transform: translateY(-50px) scale(1.12); }
+        100% { transform: translateY(-22px) scale(1.04); }
+      }
+      @keyframes rocket-flames {
+        0%, 100% { transform: scaleY(1); }
+        50% { transform: scaleY(1.7); filter: brightness(1.5); }
+      }
+      @keyframes rocket-exhaust {
+        0% { opacity: 0; transform: scaleY(.2); }
+        30% { opacity: .95; transform: scaleY(1); }
+        100% { opacity: 0; transform: scaleY(.5); }
+      }
+      @keyframes treasure-reveal {
+        0%, 100% { box-shadow: inset 0 0 0 rgb(255 220 100 / 0%); }
+        45% { box-shadow: inset 0 0 42px rgb(255 220 100 / 95%); }
+      }
+      @keyframes treasure-sparkle {
+        0%, 100% { transform: scale(1) rotate(0); }
+        45% { transform: scale(1.25) rotate(14deg); filter: drop-shadow(0 0 12px #ffd45b); }
+      }
+      @keyframes rally-rush {
+        0%, 100% { filter: saturate(1); }
+        50% { filter: saturate(1.6) brightness(1.08); }
+      }
+      @keyframes rally-drive {
+        0%, 12% { transform: translateX(0) rotate(0); }
+        42% { transform: translateX(60px) rotate(5deg); }
+        68% { transform: translateX(-8px) rotate(-2deg); }
+        100% { transform: translateX(0) rotate(0); }
+      }
+      @keyframes rally-tire {
+        0%, 100% { transform: rotate(0) scale(1); }
+        55% { transform: rotate(300deg) scale(1.15); }
+      }
+      @keyframes castle-unveil {
+        0%, 100% { filter: brightness(1); transform: scale(1); }
+        48% { filter: brightness(1.22); transform: scale(1.02); }
+      }
+      @keyframes castle-tower {
+        0%, 100% { transform: translateY(0) scale(1); }
+        45% { transform: translateY(-18px) scale(1.18); }
+      }
+      @keyframes castle-flag {
+        0%, 100% { transform: rotate(0); }
+        30% { transform: rotate(-15deg); }
+        65% { transform: rotate(12deg); }
       }
       @keyframes reward-pop {
         from { opacity: 0; transform: scale(.5) rotate(-12deg); }
@@ -605,6 +689,12 @@
         }
         .quest-token,
         .quest-build-piece.new-piece,
+        .armor-piece.new-armor,
+        .quest-template.celebrating .quest-build-stage,
+        .quest-template.celebrating .quest-build-piece,
+        .quest-template.celebrating .quest-build-stage::after,
+        .quest-board.celebrating,
+        .quest-board.celebrating .quest-token,
         .grand-finale,
         .grand-finale * { animation: none !important; }
       }
@@ -1032,6 +1122,8 @@
         const game = questGames[gameId];
         const isKnightQuest = gameId === "knight";
         const isBuildingQuest = ["rocket", "rally", "castle"].includes(gameId);
+        questTemplateElement.classList.remove("celebrating");
+        questBoardElement.classList.remove("celebrating");
         rewardTitleElement.textContent = game.title;
         rewardMessage.textContent = game.status;
         rewardScene.hidden = !isKnightQuest;
@@ -1087,8 +1179,16 @@
       function updateArmor() {
         armorPieces.forEach((piece, index) => {
           piece.classList.toggle("earned", index < armorPieceCount);
+          piece.classList.remove("new-armor");
         });
         knightElement.setAttribute("aria-label", `Knight with ${armorPieceCount} of 4 armor pieces`);
+      }
+
+      function playQuestAnimation() {
+        const rewardSpot = questTemplateElement.hidden ? questBoardElement : questTemplateElement;
+        rewardSpot.classList.remove("celebrating");
+        void rewardSpot.offsetWidth;
+        rewardSpot.classList.add("celebrating");
       }
 
       function focusRewardSpot(element, smooth = true) {
@@ -1140,6 +1240,7 @@
             const pieceLabel = armorPieces[armorPieceCount].dataset.armor;
             armorPieceCount += 1;
             updateArmor();
+            armorPieces[armorPieceCount - 1].classList.add("new-armor");
 
             if (armorPieceCount === armorPieces.length) {
               game.status = "Full armor! Get 5 more correct in a row to battle the dragon!";
@@ -1220,6 +1321,7 @@
                   ? questBoardElement
                   : questTemplateElement;
               focusRewardSpot(rewardSpot);
+              if (reward.gameId !== "knight") playQuestAnimation();
             }
             const grandFinale = streakCount === 25;
             const finaleMessage = reward.battle && reward.game.battleStreakMessage

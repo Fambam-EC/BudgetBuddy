@@ -417,6 +417,16 @@
       }
 
       .build-piece.new-piece { animation: build-piece-in 650ms cubic-bezier(.2, 1.4, .4, 1) both; }
+      .build-scene.celebrating .build-stage[data-game="garden"] { animation: garden-bloom 1400ms ease-in-out both; }
+      .build-scene.celebrating .build-stage[data-game="garden"] .build-piece { animation: garden-spring 1050ms ease-in-out both; }
+      .build-scene.celebrating .build-stage[data-game="castle"] { animation: castle-rise 1300ms cubic-bezier(.2, .8, .2, 1) both; }
+      .build-scene.celebrating .build-stage[data-game="castle"] .build-piece { animation: castle-stack 1050ms cubic-bezier(.2, .8, .2, 1) both; }
+      .build-scene.celebrating .build-stage[data-game="cake"] { animation: cake-mix 1300ms ease-in-out both; }
+      .build-scene.celebrating .build-stage[data-game="cake"] .build-piece { animation: cake-toss 1050ms ease-in-out both; }
+      .build-scene.celebrating .build-stage[data-game="balloon"] { animation: balloon-flight 1500ms ease-in-out both; }
+      .build-scene.celebrating .build-stage[data-game="balloon"] .build-piece { animation: balloon-float 1200ms ease-in-out both; }
+      .reward-board.celebrating[data-game="gems"] { animation: gem-reveal 1400ms ease-in-out both; }
+      .reward-board.celebrating[data-game="gems"] .reward-token { animation: gem-sparkle 1100ms ease-in-out both; }
       .build-stage[data-game="garden"] .slot-1 { left: 8%; bottom: 2%; }
       .build-stage[data-game="garden"] .slot-2 { top: 3%; right: 10%; }
       .build-stage[data-game="garden"] .slot-3 { bottom: 0; left: 37%; }
@@ -442,6 +452,52 @@
         0% { opacity: 0; transform: translateY(-45px) scale(.35) rotate(-18deg); }
         65% { opacity: 1; transform: translateY(8px) scale(1.2) rotate(8deg); }
         100% { transform: translateY(0) scale(1) rotate(0); }
+      }
+      @keyframes garden-bloom {
+        0%, 100% { filter: saturate(1); transform: scale(1); }
+        45% { filter: saturate(1.5) brightness(1.1); transform: scale(1.025); }
+      }
+      @keyframes garden-spring {
+        0%, 100% { transform: translateY(0) scale(1); }
+        35% { transform: translateY(-16px) scale(1.16) rotate(-8deg); }
+        65% { transform: translateY(3px) scale(.94) rotate(5deg); }
+      }
+      @keyframes castle-rise {
+        0%, 100% { transform: translateY(0); }
+        45% { transform: translateY(-9px); filter: brightness(1.14); }
+      }
+      @keyframes castle-stack {
+        0%, 100% { transform: translateY(0) rotate(0); }
+        35% { transform: translateY(-13px) rotate(-5deg); }
+        65% { transform: translateY(2px) rotate(4deg); }
+      }
+      @keyframes cake-mix {
+        0%, 100% { transform: rotate(0); }
+        25% { transform: rotate(-1.5deg) scale(1.01); }
+        50% { transform: rotate(1.5deg) scale(1.02); }
+        75% { transform: rotate(-1deg); }
+      }
+      @keyframes cake-toss {
+        0%, 100% { transform: translateY(0) rotate(0); }
+        38% { transform: translateY(-18px) rotate(14deg) scale(1.12); }
+        70% { transform: translateY(3px) rotate(-8deg); }
+      }
+      @keyframes balloon-flight {
+        0%, 100% { transform: translateY(0) rotate(0); }
+        40% { transform: translateY(-18px) rotate(-1.5deg); }
+        75% { transform: translateY(-9px) rotate(1deg); }
+      }
+      @keyframes balloon-float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-20px) rotate(5deg); }
+      }
+      @keyframes gem-reveal {
+        0%, 100% { box-shadow: inset 0 0 0 rgb(255 255 255 / 0%); }
+        45% { box-shadow: inset 0 0 32px rgb(255 255 255 / 95%); }
+      }
+      @keyframes gem-sparkle {
+        0%, 100% { transform: scale(1) rotate(0); filter: drop-shadow(0 3px 3px rgb(90 48 65 / 12%)); }
+        45% { transform: scale(1.22) rotate(12deg); filter: drop-shadow(0 0 12px #fff17a); }
       }
 
       .reward-token {
@@ -685,7 +741,11 @@
           transition-duration: .01ms !important;
         }
         .reward-token,
-        .build-piece.new-piece { animation: none; }
+        .build-piece.new-piece,
+        .build-scene.celebrating .build-stage,
+        .build-scene.celebrating .build-piece,
+        .reward-board.celebrating,
+        .reward-board.celebrating .reward-token { animation: none !important; }
         .grand-finale,
         .grand-finale * { animation: none !important; }
       }
@@ -985,11 +1045,14 @@
         const gameId = rewardGameSelect.value;
         const game = rewardGames[gameId];
         const isBuildingGame = ["garden", "castle", "cake", "balloon"].includes(gameId);
+        buildSceneElement.classList.remove("celebrating");
+        rewardBoardElement.classList.remove("celebrating");
         rewardTitleElement.textContent = game.title;
         rewardDescriptionElement.textContent = game.description;
         rewardCountElement.textContent = `${game.rewards.length} ${game.rewards.length === 1 ? "reward" : "rewards"} collected`;
         rewardStatusElement.textContent = game.status;
         buildSceneElement.hidden = !isBuildingGame;
+        buildSceneElement.dataset.game = gameId;
         rewardBoardElement.hidden = isBuildingGame;
 
         if (isBuildingGame) {
@@ -1054,6 +1117,13 @@
           behavior: reduceMotion.matches ? "auto" : "smooth",
           block: "center"
         });
+      }
+
+      function playRewardAnimation() {
+        const rewardSpot = buildSceneElement.hidden ? rewardBoardElement : buildSceneElement;
+        rewardSpot.classList.remove("celebrating");
+        void rewardSpot.offsetWidth;
+        rewardSpot.classList.add("celebrating");
       }
 
       function randomBetweenOneAndTwenty() {
@@ -1131,6 +1201,7 @@
           if (streakCount % 5 === 0) {
             const reward = addRewardForStreak();
             focusRewardSpot();
+            playRewardAnimation();
             const grandFinale = streakCount === 25;
             if (grandFinale) {
               reward.game.status = `${reward.game.status} ${reward.game.grandStreakMessage}`;
