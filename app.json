@@ -1,4 +1,11 @@
 {
   "name": "BudgetBuddy",
-  "displayName": "BudgetBuddy"
+  "displayName": "BudgetBuddy",
+  "icon": "./assets/IMG_2035-thumbnail.png",
+  "ios": {
+    "icon": "./assets/IMG_2035-thumbnail.png"
+  },
+  "android": {
+    "icon": "./assets/IMG_2035-thumbnail.png"
+  }
 }
