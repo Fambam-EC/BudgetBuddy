@@ -79,6 +79,10 @@ npx wrangler@4 deploy --config .\wrangler.jsonc
 
 Or run both steps with `npm run deploy:worker`. Wrangler serves `dist` as static assets and falls back to the app entry for unmatched paths. The policy and support pages are available at `/policy` and `/support`; browser utilities include `/jsonvalidator.html`, `/requestlab.html`, and `/crontab.html`, and learning guides include `/learncss.html` and `/trainllm.html`. The API allows browser requests from `https://budgetbuddy.me`; add any additional production website origins to `CORS_ORIGINS` in `BudgetBuddy.Api/.env`. Confirm the `budgetbuddy` Worker is connected to `budgetbuddy.me` in Cloudflare.
 
+Standalone static HTML pages live in `site-pages/`; the worker build discovers every `.html` file there (including nested folders) and copies it into `dist` at the matching path. Add and commit a page in that folder, then run `npm run build:worker` and deploy to publish it.
+
+Add Mario Kart videos as `.mov` or `.mp4` files directly inside `videos/`. The worker build uses the bundled FFmpeg binary to convert each file to browser-compatible H.264/AAC MP4 and creates the catalog used by the video selector on `ethan.html`. Source videos remain unchanged; generated MP4s and the catalog are written to `dist/videos/`. Use `ethan.html?video=mario-kart` to open and autoplay the matching video (muted, to satisfy browser autoplay policies).
+
 ### Public account deletion, support, and privacy pages
 
 The Express API serves the account-deletion page at `https://api.budgetbuddy.me/delete-account` (also available at `/account-deletion`). Its `/support`, `/policy`, `/privacy`, and `/privacy-policy` routes serve the root static support and privacy pages for compatibility. The public website serves those pages at `https://budgetbuddy.me/support` and `https://budgetbuddy.me/policy`.
