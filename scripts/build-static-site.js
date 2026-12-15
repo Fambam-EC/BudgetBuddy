@@ -10,6 +10,8 @@ const webPublicDirectory = path.join(projectRoot, 'web', 'public');
 const pagesDirectory = path.join(projectRoot, 'site-pages');
 const videoSourceDirectory = path.join(projectRoot, 'videos');
 const videoOutputDirectory = path.join(outputDirectory, 'videos');
+const ashleyVideoSourceDirectory = path.join(projectRoot, 'ashleyVideos');
+const ashleyVideoOutputDirectory = path.join(outputDirectory, 'ashleyVideos');
 
 function findHtmlPages(directory) {
   return fs.readdirSync(directory, { withFileTypes: true })
@@ -26,26 +28,26 @@ function findHtmlPages(directory) {
     .sort((left, right) => left.localeCompare(right));
 }
 
-function buildVideoCatalog() {
+function buildVideoCatalog(sourceDirectory, destinationDirectory, publicPath, requireVideos) {
   if (!ffmpegPath) {
     throw new Error('ffmpeg-static did not provide an ffmpeg binary for this platform.');
   }
 
-  const videoFiles = fs.readdirSync(videoSourceDirectory, { withFileTypes: true })
+  const videoFiles = fs.readdirSync(sourceDirectory, { withFileTypes: true })
     .filter((entry) => entry.isFile() && ['.mp4', '.mov'].includes(path.extname(entry.name).toLowerCase()))
     .map((entry) => entry.name)
     .sort((left, right) => left.localeCompare(right));
 
-  if (videoFiles.length === 0) {
-    throw new Error(`Add at least one .mov or .mp4 video to ${videoSourceDirectory}.`);
+  if (requireVideos && videoFiles.length === 0) {
+    throw new Error(`Add at least one .mov or .mp4 video to ${sourceDirectory}.`);
   }
 
-  fs.rmSync(videoOutputDirectory, { recursive: true, force: true });
-  fs.mkdirSync(videoOutputDirectory, { recursive: true });
+  fs.rmSync(destinationDirectory, { recursive: true, force: true });
+  fs.mkdirSync(destinationDirectory, { recursive: true });
 
   const seenIds = new Set();
   const videos = videoFiles.map((fileName) => {
-    const sourcePath = path.join(videoSourceDirectory, fileName);
+    const sourcePath = path.join(sourceDirectory, fileName);
     const baseName = path.parse(fileName).name;
     const id = baseName
       .normalize('NFKD')
@@ -66,7 +68,7 @@ function buildVideoCatalog() {
       .trim()
       .replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
     const outputFileName = `${baseName}.mp4`;
-    const outputPath = path.join(videoOutputDirectory, outputFileName);
+    const outputPath = path.join(destinationDirectory, outputFileName);
 
     execFileSync(ffmpegPath, [
       '-hide_banner',
@@ -89,19 +91,30 @@ function buildVideoCatalog() {
     return {
       id,
       title,
-      src: `/videos/${encodeURIComponent(outputFileName)}`,
+      src: `${publicPath}/${encodeURIComponent(outputFileName)}`,
     };
   });
 
   fs.writeFileSync(
-    path.join(videoOutputDirectory, 'videos.json'),
+    path.join(destinationDirectory, 'videos.json'),
     `${JSON.stringify(videos, null, 2)}\n`,
   );
 
   return videos;
 }
 
-const videos = buildVideoCatalog();
+const videos = buildVideoCatalog(
+  videoSourceDirectory,
+  videoOutputDirectory,
+  '/videos',
+  true,
+);
+const ashleyVideos = buildVideoCatalog(
+  ashleyVideoSourceDirectory,
+  ashleyVideoOutputDirectory,
+  '/ashleyVideos',
+  false,
+);
 
 fs.mkdirSync(fontDirectory, { recursive: true });
 fs.cpSync(webPublicDirectory, outputDirectory, { recursive: true });
@@ -127,6 +140,18 @@ for (const page of pages) {
     html = html.replace(
       catalogPlaceholder,
       `<script id="video-catalog" type="application/json">${catalogJson}</script>`,
+    );
+  }
+  if (relativePath === 'Ashley.html') {
+    const catalogPlaceholder = '<script id="ashley-video-catalog" type="application/json">[]</script>';
+    if (!html.includes(catalogPlaceholder)) {
+      throw new Error('The Ashley page is missing its video catalog placeholder.');
+    }
+
+    const catalogJson = JSON.stringify(ashleyVideos).replace(/</g, '\\u003c');
+    html = html.replace(
+      catalogPlaceholder,
+      `<script id="ashley-video-catalog" type="application/json">${catalogJson}</script>`,
     );
   }
 
