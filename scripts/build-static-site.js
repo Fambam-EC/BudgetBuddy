@@ -26,6 +26,10 @@ fs.copyFileSync(
   path.join(projectRoot, 'ads.txt'),
   path.join(outputDirectory, 'ads.txt'),
 );
+fs.copyFileSync(
+  path.join(projectRoot, 'ethankart.mp4'),
+  path.join(outputDirectory, 'ethankart.mp4'),
+);
 
 for (const page of pages) {
   fs.copyFileSync(
