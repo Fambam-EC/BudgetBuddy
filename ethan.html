@@ -606,6 +606,22 @@
         margin-top: auto;
       }
 
+      .video-frame {
+        overflow: hidden;
+        max-width: 960px;
+        margin-inline: auto;
+        border: 1px solid #414437;
+        border-radius: 3px;
+        background: #080908;
+      }
+
+      .video-frame video {
+        display: block;
+        width: 100%;
+        max-height: 540px;
+        background: #080908;
+      }
+
       .contact-section {
         padding-block: 5rem 4.5rem;
         border-top: 1px solid var(--line);
@@ -775,6 +791,7 @@
       <nav class="nav" aria-label="Main navigation">
         <a href="#career">Career</a>
         <a href="#toolkit">Toolkit</a>
+        <a href="#video">Video</a>
         <a href="#doom">Doom</a>
         <a class="nav-contact" href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
       </nav>
@@ -934,9 +951,22 @@
         </p>
       </section>
 
+      <section class="shell section" id="video" aria-labelledby="video-title">
+        <div class="section-heading">
+          <p class="section-index">04 / Video</p>
+          <h2 id="video-title">Watch the Ethan Kart video.</h2>
+        </div>
+        <div class="video-frame">
+          <video controls preload="metadata" playsinline>
+            <source src="ethankart.mov" type="video/quicktime">
+            Your browser does not support HTML5 video.
+          </video>
+        </div>
+      </section>
+
       <section class="shell section" id="doom" aria-labelledby="doom-title">
         <div class="section-heading">
-          <p class="section-index">04 / The break room</p>
+          <p class="section-index">05 / The break room</p>
           <h2 id="doom-title">Play Doom in your browser.</h2>
         </div>
         <div class="doom-layout">
