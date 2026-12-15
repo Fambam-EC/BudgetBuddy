@@ -124,6 +124,7 @@ fs.copyFileSync(
 );
 
 const pages = findHtmlPages(pagesDirectory);
+fs.rmSync(path.join(outputDirectory, 'Ashley.html'), { force: true });
 for (const page of pages) {
   const relativePath = path.relative(pagesDirectory, page);
   const outputPath = path.join(outputDirectory, relativePath);
@@ -142,7 +143,7 @@ for (const page of pages) {
       `<script id="video-catalog" type="application/json">${catalogJson}</script>`,
     );
   }
-  if (relativePath === 'Ashley.html') {
+  if (relativePath === 'ashley.html') {
     const catalogPlaceholder = '<script id="ashley-video-catalog" type="application/json">[]</script>';
     if (!html.includes(catalogPlaceholder)) {
       throw new Error('The Ashley page is missing its video catalog placeholder.');
