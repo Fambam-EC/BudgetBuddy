@@ -998,6 +998,7 @@
             Your browser does not support HTML5 video.
           </video>
         </div>
+        <script id="video-catalog" type="application/json">[]</script>
       </section>
 
       <section class="shell section" id="doom" aria-labelledby="doom-title">
@@ -1064,6 +1065,7 @@
       const videoSelect = document.getElementById('video-select');
       const videoStatus = document.getElementById('video-status');
       const requestedVideo = new URLSearchParams(window.location.search).get('video');
+      const videos = JSON.parse(document.getElementById('video-catalog').textContent);
 
       function showVideoStatus(message) {
         videoStatus.textContent = message;
@@ -1077,53 +1079,41 @@
         );
       }
 
-      fetch('/videos/videos.json')
-        .then((response) => {
-          if (!response.ok) {
-            throw new Error(`Video list request failed (${response.status}).`);
-          }
-          return response.json();
-        })
-        .then((videos) => {
-          if (!Array.isArray(videos) || videos.length === 0) {
-            throw new Error('No videos are available.');
+      if (Array.isArray(videos) && videos.length > 0) {
+        videoSelect.replaceChildren(...videos.map(({ id, title }) => {
+          const option = document.createElement('option');
+          option.value = id;
+          option.textContent = title;
+          return option;
+        }));
+        videoSelect.disabled = false;
+
+        const selectedVideo = videos.find(({ id }) => id === requestedVideo) || videos[0];
+        videoSelect.value = selectedVideo.id;
+        videoSource.src = selectedVideo.src;
+        video.load();
+
+        if (requestedVideo && videos.some(({ id }) => id === requestedVideo)) {
+          video.muted = true;
+          videoSection.scrollIntoView();
+          playSelectedVideo();
+        }
+
+        videoSelect.addEventListener('change', () => {
+          const nextVideo = videos.find(({ id }) => id === videoSelect.value);
+          if (!nextVideo) {
+            throw new Error(`Selected video "${videoSelect.value}" is not in the video list.`);
           }
 
-          videoSelect.replaceChildren(...videos.map(({ id, title }) => {
-            const option = document.createElement('option');
-            option.value = id;
-            option.textContent = title;
-            return option;
-          }));
-          videoSelect.disabled = false;
-
-          const selectedVideo = videos.find(({ id }) => id === requestedVideo) || videos[0];
-          videoSelect.value = selectedVideo.id;
-          videoSource.src = selectedVideo.src;
+          videoSource.src = nextVideo.src;
+          video.muted = false;
           video.load();
-
-          if (requestedVideo && videos.some(({ id }) => id === requestedVideo)) {
-            video.muted = true;
-            videoSection.scrollIntoView();
-            playSelectedVideo();
-          }
-
-          videoSelect.addEventListener('change', () => {
-            const nextVideo = videos.find(({ id }) => id === videoSelect.value);
-            if (!nextVideo) {
-              throw new Error(`Selected video "${videoSelect.value}" is not in the video list.`);
-            }
-
-            videoSource.src = nextVideo.src;
-            video.muted = false;
-            video.load();
-            playSelectedVideo();
-          });
-        })
-        .catch((error) => {
-          videoSelect.disabled = true;
-          showVideoStatus(`Unable to load videos: ${error.message}`);
+          playSelectedVideo();
         });
+      } else {
+        videoSelect.disabled = true;
+        showVideoStatus('No videos are available yet.');
+      }
     </script>
   </body>
 </html>

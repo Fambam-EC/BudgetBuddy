@@ -97,7 +97,11 @@ function buildVideoCatalog() {
     path.join(videoOutputDirectory, 'videos.json'),
     `${JSON.stringify(videos, null, 2)}\n`,
   );
+
+  return videos;
 }
+
+const videos = buildVideoCatalog();
 
 fs.mkdirSync(fontDirectory, { recursive: true });
 fs.cpSync(webPublicDirectory, outputDirectory, { recursive: true });
@@ -111,10 +115,22 @@ for (const page of pages) {
   const relativePath = path.relative(pagesDirectory, page);
   const outputPath = path.join(outputDirectory, relativePath);
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-  fs.copyFileSync(
-    page,
-    outputPath,
-  );
+
+  let html = fs.readFileSync(page, 'utf8');
+  if (relativePath === 'ethan.html') {
+    const catalogPlaceholder = '<script id="video-catalog" type="application/json">[]</script>';
+    if (!html.includes(catalogPlaceholder)) {
+      throw new Error('The Ethan page is missing its video catalog placeholder.');
+    }
+
+    const catalogJson = JSON.stringify(videos).replace(/</g, '\\u003c');
+    html = html.replace(
+      catalogPlaceholder,
+      `<script id="video-catalog" type="application/json">${catalogJson}</script>`,
+    );
+  }
+
+  fs.writeFileSync(outputPath, html);
 }
 
 for (const page of ['policy', 'support']) {
@@ -130,8 +146,6 @@ for (const page of ['policy', 'support']) {
     path.join(pageDirectory, 'index.html'),
   );
 }
-
-buildVideoCatalog();
 
 for (const font of ['OpenSans-Regular.ttf', 'OpenSans-Bold.ttf']) {
   fs.copyFileSync(
