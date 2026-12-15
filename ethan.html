@@ -1021,5 +1021,20 @@
       <p>© Ethan Cook</p>
       <p class="footer-note">Built with care · Wisconsin, USA</p>
     </footer>
+    <script>
+      if (new URLSearchParams(window.location.search).get('video') === 'mario-kart') {
+        const videoSection = document.getElementById('video');
+        const video = videoSection.querySelector('video');
+
+        video.muted = true;
+        videoSection.scrollIntoView();
+        video.play().catch(() => {
+          const message = document.createElement('p');
+          message.setAttribute('role', 'status');
+          message.textContent = 'Autoplay was blocked. Press play to watch the video.';
+          videoSection.querySelector('.video-frame').after(message);
+        });
+      }
+    </script>
   </body>
 </html>
