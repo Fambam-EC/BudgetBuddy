@@ -809,6 +809,75 @@
           transition-duration: 0.01ms !important;
         }
       }
+        .game-card {
+    margin: 2rem 0;
+    padding: 1.5rem;
+    border: 1px solid var(--border-color, #333);
+    border-radius: 20px;
+    background: var(--card-bg, #151515);
+    color: var(--text-color, #fff);
+  }
+
+  .game-card__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .game-card h3 {
+    margin: 0.4rem 0;
+  }
+
+  .game-card__header p {
+    line-height: 1.6;
+  }
+
+  .game-card a {
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  .game-card .eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    opacity: 0.65;
+  }
+
+  .game-frame {
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 320px;
+    background: #090909;
+    border-radius: 12px;
+  }
+
+  .game-frame iframe {
+    width: 100%;
+    height: 100%;
+    min-height: 320px;
+    border: 0;
+  }
+
+  .game-card__footer {
+    font-size: 0.85rem;
+    opacity: 0.75;
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 600px) {
+    .game-card {
+      padding: 1rem;
+    }
+
+    .game-frame,
+    .game-frame iframe {
+      min-height: 260px;
+    }
+  }
     </style>
   </head>
   <body>
@@ -1038,7 +1107,43 @@
           </aside>
         </div>
       </section>
+      <section id="libot-adventure" class="game-card">
+  <div class="game-card__header">
+    <div>
+      <p class="eyebrow">THE BREAK ROOM / 02</p>
+      <h3>LiBot Adventure</h3>
+      <p>
+        Explore floating islands, collect coins, and avoid
+        obstacles in this 3D Unity adventure.
+      </p>
+    </div>
+    <a
+      href="https://computationalcore.github.io/libot-adventure/"
+      target="_blank"
+      rel="noopener noreferrer">
+      Open game ↗
+    </a>
+  </div>
 
+  <div class="game-frame">
+    <iframe
+      src="https://computationalcore.github.io/libot-adventure/"
+      title="LiBot Adventure — 3D Unity game"
+      loading="lazy"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  </div>
+
+  <p class="game-card__footer">
+    Open-source Unity game ·
+    <a href="https://github.com/computationalcore/libot-adventure"
+       target="_blank"
+       rel="noopener noreferrer">
+      Source code and credits
+    </a>
+  </p>
+</section>
       <section class="shell contact-section" id="contact" aria-labelledby="contact-title">
         <div class="contact-layout">
           <div>
