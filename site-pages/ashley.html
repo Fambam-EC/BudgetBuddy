@@ -374,6 +374,50 @@
       text-align: center;
     }
 
+    .carousel-controls {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .carousel-track {
+      display: grid;
+      grid-auto-columns: minmax(150px, 1fr);
+      grid-auto-flow: column;
+      gap: 0.75rem;
+      overflow-x: auto;
+      padding: 0.35rem 0.15rem 0.75rem;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: thin;
+    }
+    .carousel-card {
+      min-width: 0;
+      padding: 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      scroll-snap-align: start;
+      transition: border-color 160ms ease, transform 160ms ease;
+    }
+    .carousel-card:hover { transform: translateY(-2px); border-color: var(--pink); }
+    .carousel-card[aria-current="true"] { border-color: var(--yellow); box-shadow: 0 0 0 1px var(--yellow); }
+    .carousel-card .race-number {
+      display: block; margin-bottom: 0.3rem; color: var(--mint);
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .carousel-card .race-title { display: block; overflow-wrap: anywhere; font-weight: 800; }
+    .carousel-arrow {
+      display: grid; width: 42px; height: 42px; place-items: center;
+      border: 1px solid var(--line); border-radius: 50%; background: var(--panel);
+      color: var(--yellow); font: inherit; font-size: 1.2rem; cursor: pointer;
+    }
+    .carousel-arrow:disabled { opacity: 0.35; cursor: not-allowed; }
+    .carousel-arrow:hover:not(:disabled) { border-color: var(--yellow); }
+
     .footer {
       display: flex;
       min-height: 74px;
@@ -546,9 +590,15 @@
         </video>
 
         <p class="empty-note" id="empty-note" hidden>
-          New races are on the way. Check back soon!
+          New races are on the way! Add MP4 or MOV files to the ashleyVideos folder and rebuild the site.
         </p>
 
+      </div>
+
+      <div class="carousel-controls" id="carousel-controls" hidden aria-label="Race carousel">
+        <button class="carousel-arrow" id="previous-video" type="button" aria-label="Previous race">←</button>
+        <div class="carousel-track" id="video-carousel" aria-label="Choose a race"></div>
+        <button class="carousel-arrow" id="next-video" type="button" aria-label="Next race">→</button>
       </div>
     </section>
 
@@ -560,144 +610,119 @@
   </footer>
   <script id="ashley-video-catalog" type="application/json">[]</script>
   <script>
-    const video = document.getElementById('main-video');
-    const videoSelect = document.getElementById('video-select');
-    const videoStatus = document.getElementById('video-status');
-    const emptyNote = document.getElementById('empty-note');
-    const autoplayToggle = document.getElementById('autoplay-toggle');
-    const autoplayLabel = document.getElementById('autoplay-label');
+    (() => {
+      const video = document.getElementById('main-video');
+      const videoSelect = document.getElementById('video-select');
+      const videoStatus = document.getElementById('video-status');
+      const emptyNote = document.getElementById('empty-note');
+      const autoplayToggle = document.getElementById('autoplay-toggle');
+      const autoplayLabel = document.getElementById('autoplay-label');
+      const catalogElement = document.getElementById('ashley-video-catalog');
+      const carouselControls = document.getElementById('carousel-controls');
+      const carousel = document.getElementById('video-carousel');
+      const previousButton = document.getElementById('previous-video');
+      const nextButton = document.getElementById('next-video');
 
-    const videos = [
-        {
-          "id": "race-1",
-          "title": "KrazyKart",
-          "src": "ashleyVideos/KrazyKart.mp4"
-        },
-        {
-          "id": "race-2",
-          "title": "FunKart",
-          "src": "ashleyVideos/FunKart.mp4"
-        }
-      ];
-    let currentIndex = 0;
-    let autoplay = true;
-    let playbackRequest = 0;
+      let videos = [];
+      try { videos = JSON.parse(catalogElement?.textContent || '[]'); }
+      catch (error) { console.error('Unable to read Ashley video catalog:', error); }
+      if (!Array.isArray(videos)) videos = [];
 
-    function updateStatus(message) {
-      videoStatus.textContent = message;
-      videoStatus.hidden = !message;
-    }
+      let currentIndex = 0;
+      let autoplay = autoplayToggle.checked;
+      let playbackRequest = 0;
 
-    function updateAutoplayLabel() {
-      autoplayLabel.textContent = autoplay
-        ? 'Autoplay ON'
-        : 'Autoplay OFF';
-    }
+      function updateStatus(message) {
+        videoStatus.textContent = message;
+        videoStatus.hidden = !message;
+      }
+      function updateAutoplayLabel() {
+        autoplayLabel.textContent = autoplay ? 'Autoplay ON' : 'Autoplay OFF';
+      }
+      function updateCarouselSelection() {
+        [...carousel.querySelectorAll('.carousel-card')].forEach((card, index) => {
+          card.setAttribute('aria-current', String(index === currentIndex));
+        });
+        previousButton.disabled = nextButton.disabled = videos.length < 2;
+      }
+      function playVideo(index, attemptPlayback = true) {
+        if (!videos.length) return;
+        currentIndex = (index + videos.length) % videos.length;
+        const selected = videos[currentIndex];
+        const request = ++playbackRequest;
+        videoSelect.value = selected.id;
+        updateCarouselSelection();
+        video.src = selected.src;
+        video.load();
+        updateStatus('');
+        if (!attemptPlayback) return;
+        video.play().then(() => {
+          if (request === playbackRequest) updateStatus('');
+        }).catch(() => {
+          if (request === playbackRequest) updateStatus('Race ready. Press play to start; your browser may block automatic playback.');
+        });
+      }
+      function renderCarousel() {
+        carousel.replaceChildren(...videos.map((item, index) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'carousel-card';
+          card.setAttribute('aria-current', String(index === currentIndex));
+          card.setAttribute('aria-label', `Play ${item.title || `Race ${index + 1}`}`);
+          const number = document.createElement('span');
+          number.className = 'race-number';
+          number.textContent = `Race ${String(index + 1).padStart(2, '0')}`;
+          const title = document.createElement('span');
+          title.className = 'race-title';
+          title.textContent = item.title || `Race ${index + 1}`;
+          card.append(number, title);
+          card.addEventListener('click', () => playVideo(index));
+          return card;
+        }));
+        carouselControls.hidden = videos.length === 0;
+        updateCarouselSelection();
+      }
 
-    function playVideo(index) {
-      if (!videos.length) return;
-
-      currentIndex = (index + videos.length) % videos.length;
-
-      const selectedVideo = videos[currentIndex];
-      const request = ++playbackRequest;
-
-      videoSelect.value = selectedVideo.id;
-
-      video.src = selectedVideo.src;
-      video.load();
-
-      updateStatus('');
-
-      video.play().then(() => {
-        if (request === playbackRequest) {
-          updateStatus('');
-        }
-      }).catch(() => {
-        if (request === playbackRequest) {
-          updateStatus(
-            'Press play to watch this race. Your browser may require interaction before playback.'
-          );
-        }
+      video.addEventListener('ended', () => {
+        if (autoplay && videos.length > 1) playVideo(currentIndex + 1);
       });
-    }
+      autoplayToggle.addEventListener('change', () => {
+        autoplay = autoplayToggle.checked;
+        updateAutoplayLabel();
+        if (autoplay) playVideo(currentIndex);
+        else updateStatus('Autoplay is OFF. Choose a race whenever you like.');
+      });
+      videoSelect.addEventListener('change', () => {
+        const index = videos.findIndex(item => item.id === videoSelect.value);
+        if (index !== -1) playVideo(index);
+      });
+      previousButton.addEventListener('click', () => playVideo(currentIndex - 1));
+      nextButton.addEventListener('click', () => playVideo(currentIndex + 1));
+      video.addEventListener('error', () => {
+        if (videos.length) updateStatus(`Could not load “${videos[currentIndex]?.title || 'this race'}”. Check that the video file was included in the build.`);
+      });
 
-    // Move to the next race when the current video finishes.
-    video.addEventListener('ended', () => {
-      if (autoplay && videos.length > 1) {
-        playVideo(currentIndex + 1);
-      }
-    });
-
-    // Toggle autoplay on or off.
-    autoplayToggle.addEventListener('change', () => {
-      autoplay = autoplayToggle.checked;
-
-      updateAutoplayLabel();
-
-      if (autoplay) {
-        playVideo(currentIndex);
+      if (videos.length) {
+        videoSelect.replaceChildren(...videos.map((item, index) => new Option(item.title || `Race ${index + 1}`, item.id)));
+        videoSelect.disabled = false;
+        autoplayToggle.disabled = false;
+        const requestedVideo = new URLSearchParams(window.location.search).get('video');
+        const requestedIndex = videos.findIndex(item => item.id === requestedVideo);
+        currentIndex = requestedIndex >= 0 ? requestedIndex : 0;
+        renderCarousel();
+        updateAutoplayLabel();
+        // Set a valid source immediately; don't rely on browser autoplay permission.
+        playVideo(currentIndex, false);
       } else {
-        updateStatus(
-          'Autoplay is OFF. Choose a race from the list whenever you like.'
-        );
+        videoSelect.replaceChildren(new Option('No races yet', ''));
+        videoSelect.disabled = true;
+        autoplayToggle.disabled = true;
+        video.hidden = true;
+        emptyNote.hidden = false;
+        carouselControls.hidden = true;
+        updateStatus('No videos were found in the Ashley video catalog.');
       }
-    });
-
-    // Allow visitors to select a specific race.
-    videoSelect.addEventListener('change', () => {
-      const index = videos.findIndex(
-        item => item.id === videoSelect.value
-      );
-
-      if (index !== -1) {
-        playVideo(index);
-      }
-    });
-
-    // Initialize the video catalog.
-    if (Array.isArray(videos) && videos.length > 0) {
-
-      videoSelect.replaceChildren(
-        ...videos.map(({ id, title }) => {
-          const option = document.createElement('option');
-          option.value = id;
-          option.textContent = title;
-          return option;
-        })
-      );
-
-      videoSelect.disabled = false;
-
-      const requestedVideo = new URLSearchParams(
-        window.location.search
-      ).get('video');
-
-      const initialIndex = videos.findIndex(
-        item => item.id === requestedVideo
-      );
-
-      currentIndex = initialIndex >= 0 ? initialIndex : 0;
-
-      autoplay = true;
-      autoplayToggle.checked = true;
-
-      updateAutoplayLabel();
-
-      playVideo(currentIndex);
-
-    } else {
-
-      videoSelect.replaceChildren(
-        new Option('No races yet', '')
-      );
-
-      videoSelect.disabled = true;
-      autoplayToggle.disabled = true;
-      video.hidden = true;
-      emptyNote.hidden = false;
-
-    }
+    })();
   </script>
 
 </body>
