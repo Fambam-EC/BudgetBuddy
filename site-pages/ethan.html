@@ -648,6 +648,19 @@
 
     .video-picker[hidden] { display: none; }
 
+    .video-carousel { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.75rem; max-width:960px; margin:1rem auto 0; }
+    .video-carousel[hidden] { display:none; }
+    .carousel-track { display:grid; grid-auto-columns:minmax(140px,1fr); grid-auto-flow:column; gap:.75rem; overflow-x:auto; padding:.35rem .15rem .75rem; scroll-snap-type:x mandatory; scrollbar-width:thin; }
+    .carousel-card { min-width:0; padding:.85rem; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--ink); text-align:left; cursor:pointer; scroll-snap-align:start; }
+    .carousel-card[aria-current="true"] { border-color:var(--lime); box-shadow:0 0 0 1px var(--lime); }
+    .carousel-card .race-number { display:block; margin-bottom:.3rem; color:var(--lime); font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .carousel-card .race-title { display:block; overflow-wrap:anywhere; font-weight:700; }
+    .carousel-arrow { display:grid; width:42px; height:42px; place-items:center; border:1px solid var(--line); border-radius:50%; background:var(--panel); color:var(--lime); font:inherit; font-size:1.2rem; cursor:pointer; }
+    .carousel-arrow:disabled { opacity:.35; cursor:not-allowed; }
+    .carousel-card:focus-visible,.carousel-arrow:focus-visible { outline:2px solid var(--lime); outline-offset:3px; }
+    @media(max-width:480px) { .carousel-track { grid-auto-columns:minmax(125px,65%); } }
+
+
     .video-status {
       max-width: 960px;
       margin: 0 auto 1rem;
@@ -1011,50 +1024,15 @@
 
   <!-- VIDEO CAROUSEL -->
   <section class="shell section" id="video" aria-labelledby="video-title">
-
-    <div class="section-heading">
-      <p class="section-index">04 / Video</p>
-      <h2 id="video-title">The Ethan Kart video lounge.</h2>
-    </div>
-
+    <div class="section-heading"><p class="section-index">04 / Video</p><h2 id="video-title">The Ethan Kart video lounge.</h2></div>
     <div class="video-controls">
-      <button
-        type="button"
-        id="autoplay-toggle"
-        class="autoplay-button"
-        aria-pressed="true"
-        aria-label="Turn autoplay off"
-      >
-        <span class="autoplay-indicator" aria-hidden="true"></span>
-        <span id="autoplay-label">Autoplay: ON</span>
-      </button>
-
-      <span class="video-counter" id="video-counter" aria-live="polite">
-        Loading videos...
-      </span>
+      <button type="button" id="autoplay-toggle" class="autoplay-button" aria-pressed="false" aria-label="Turn autoplay on" disabled><span class="autoplay-indicator" aria-hidden="true"></span><span id="autoplay-label">Autoplay: OFF</span></button>
+      <span class="video-counter" id="video-counter" aria-live="polite">Loading videos…</span>
     </div>
-
-    <div class="video-picker" id="video-picker" hidden>
-      <label for="video-select">Choose a race</label>
-      <select id="video-select" disabled>
-        <option>Loading videos...</option>
-      </select>
-    </div>
-
+    <div class="video-picker" id="video-picker" hidden><label for="video-select">Choose a race</label><select id="video-select" disabled><option value="">Loading videos…</option></select></div>
     <p class="video-status" id="video-status" role="status" aria-live="polite" hidden></p>
-
-    <div class="video-frame">
-      <video
-        id="kart-video"
-        controls
-        playsinline
-        preload="metadata"
-        muted
-      >
-        Your browser does not support HTML5 video.
-      </video>
-    </div>
-
+    <div class="video-frame"><video id="kart-video" controls playsinline preload="metadata">Your browser does not support HTML5 video.</video></div>
+    <div class="video-carousel" id="video-carousel" hidden aria-label="Choose a video"><button type="button" class="carousel-arrow" id="previous-video" aria-label="Previous video">←</button><div class="carousel-track" id="video-carousel-track"></div><button type="button" class="carousel-arrow" id="next-video" aria-label="Next video">→</button></div>
   </section>
 
   <!-- DOOM -->
@@ -1177,206 +1155,77 @@
   const select = document.getElementById('video-select');
   const status = document.getElementById('video-status');
   const counter = document.getElementById('video-counter');
-
-  // All videos are stored in the videos/ folder.
-  const videos = [
-    {
-      id: 'kart',
-      title: 'Kart',
-      src: 'videos/kart.mov'
-    },
-    {
-      id: 'kartjump',
-      title: 'Kart Jump',
-      src: 'videos/kartjump.mov'
-    },
-    {
-      id: 'kartquick',
-      title: 'Kart Quick',
-      src: 'videos/kartquick.mov'
-    },
-    {
-      id: 'kartshell',
-      title: 'Kart Shell',
-      src: 'videos/kartshell.mov'
-    },
-    {
-      id: 'mariokart',
-      title: 'Mario Kart',
-      src: 'videos/mario-kart.mp4'
-    },
-    {
-      id: 'shellkart',
-      title: 'Shell Kart',
-      src: 'videos/shellkart.mov'
+  const carousel = document.getElementById('video-carousel');
+  const track = document.getElementById('video-carousel-track');
+  const previous = document.getElementById('previous-video');
+  const next = document.getElementById('next-video');
+  let videos = [];
+  try { videos = JSON.parse(document.getElementById('video-catalog')?.textContent || '[]'); }
+  catch (error) { console.error('Could not parse generated video catalog:', error); }
+  if (!Array.isArray(videos)) videos = [];
+  let index = 0;
+  let autoplay = false;
+  let requestId = 0;
+  const showStatus = (message = '') => { status.textContent = message; status.hidden = !message; };
+  function update() {
+    const item = videos[index];
+    if (item) {
+      counter.textContent = 'Video ' + (index + 1) + ' of ' + videos.length + ' · ' + item.title;
+      select.value = item.id;
     }
-  ];
-
-  let currentIndex = 0;
-  let autoplayEnabled = true;
-  let manuallySelected = false;
-
-  function showStatus(message) {
-    status.textContent = message;
-    status.hidden = !message;
+    [...track.querySelectorAll('.carousel-card')].forEach((card, i) => card.setAttribute('aria-current', String(i === index)));
+    toggle.disabled = videos.length < 2;
+    previous.disabled = next.disabled = videos.length < 2;
+    toggle.setAttribute('aria-pressed', String(autoplay));
+    toggle.setAttribute('aria-label', autoplay ? 'Turn autoplay off' : 'Turn autoplay on');
+    toggleLabel.textContent = autoplay ? 'Autoplay: ON' : 'Autoplay: OFF';
+    picker.hidden = autoplay || !videos.length;
   }
-
-  function updateCounter() {
-    counter.textContent =
-      `Video ${currentIndex + 1} of ${videos.length} · ${videos[currentIndex].title}`;
+  function setUrl() {
+    const url = new URL(location.href); url.searchParams.set('video', videos[index].id); history.replaceState(null, '', url);
   }
-
-  function updateControls() {
-    toggle.setAttribute('aria-pressed', String(autoplayEnabled));
-
-    toggleLabel.textContent = autoplayEnabled
-      ? 'Autoplay: ON'
-      : 'Autoplay: OFF';
-
-    toggle.setAttribute(
-      'aria-label',
-      autoplayEnabled ? 'Turn autoplay off' : 'Turn autoplay on'
-    );
-
-    picker.hidden = autoplayEnabled;
-
-    if (!autoplayEnabled) {
-      select.value = videos[currentIndex].id;
-    }
+  async function load(i, shouldPlay = false) {
+    if (!videos.length) return;
+    index = (i + videos.length) % videos.length;
+    const selected = videos[index], thisRequest = ++requestId;
+    video.pause(); video.src = selected.src; video.load(); update(); setUrl(); showStatus('');
+    if (!shouldPlay) return;
+    try { await video.play(); if (thisRequest === requestId) showStatus(''); }
+    catch { if (thisRequest === requestId) showStatus('Your browser blocked automatic playback. Press play to start the video.'); }
   }
-
-  function updateURL() {
-    const url = new URL(window.location.href);
-    url.searchParams.set('video', videos[currentIndex].id);
-    history.replaceState(null, '', url);
+  function render() {
+    track.replaceChildren(...videos.map((item, i) => {
+      const card = document.createElement('button'); card.type = 'button'; card.className = 'carousel-card';
+      card.setAttribute('aria-current', String(i === index)); card.setAttribute('aria-label', 'Play ' + (item.title || ('Video ' + (i + 1))));
+      const number = document.createElement('span'); number.className = 'race-number'; number.textContent = 'VIDEO ' + String(i + 1).padStart(2, '0');
+      const title = document.createElement('span'); title.className = 'race-title'; title.textContent = item.title || ('Video ' + (i + 1));
+      card.append(number, title); card.addEventListener('click', () => load(i)); return card;
+    }));
+    carousel.hidden = !videos.length;
   }
-
-  async function playCurrentVideo() {
-    const selected = videos[currentIndex];
-
-    if (!selected) return;
-
-    video.pause();
-    video.src = selected.src;
-    video.load();
-
-    updateCounter();
-    updateURL();
-
-    try {
-      await video.play();
-      showStatus('');
-    } catch (error) {
-      if (autoplayEnabled) {
-        showStatus(
-          'Autoplay was blocked by your browser. Press play to start the carousel.'
-        );
-      } else {
-        showStatus('Press play to watch this video.');
-      }
-    }
-  }
-
-  function nextVideo() {
-    if (!autoplayEnabled) return;
-
-    currentIndex = (currentIndex + 1) % videos.length;
-    manuallySelected = false;
-
-    updateControls();
-    playCurrentVideo();
-  }
-
-  function selectVideo(videoId) {
-    const index = videos.findIndex(item => item.id === videoId);
-
-    if (index === -1) return;
-
-    currentIndex = index;
-    manuallySelected = true;
-
-    video.muted = false;
-    updateControls();
-    playCurrentVideo();
-  }
-
-  // Populate the manual selection dropdown.
-  select.replaceChildren(
-    ...videos.map(item => {
-      const option = document.createElement('option');
-      option.value = item.id;
-      option.textContent = item.title;
-      return option;
-    })
-  );
-
-  select.disabled = false;
-
-  // Support direct links such as Ethan.html?video=mariokart
-  const requestedVideo = new URLSearchParams(
-    window.location.search
-  ).get('video');
-
-  const requestedIndex = videos.findIndex(
-    item => item.id === requestedVideo
-  );
-
-  if (requestedIndex !== -1) {
-    currentIndex = requestedIndex;
-  }
-
-  // Dropdown selection only works when autoplay is disabled.
-  select.addEventListener('change', () => {
-    if (!autoplayEnabled) {
-      selectVideo(select.value);
-    }
-  });
-
-  // Toggle carousel mode.
+  select.addEventListener('change', () => { const i = videos.findIndex(v => v.id === select.value); if (i >= 0) load(i); });
+  previous.addEventListener('click', () => load(index - 1));
+  next.addEventListener('click', () => load(index + 1));
   toggle.addEventListener('click', async () => {
-    autoplayEnabled = !autoplayEnabled;
-
-    updateControls();
-
-    if (autoplayEnabled) {
-      // Carousel mode starts muted for browser autoplay compatibility.
-      video.muted = true;
-      manuallySelected = false;
-      showStatus('');
-      await playCurrentVideo();
-    } else {
-      // Manual mode allows normal playback and individual selection.
-      video.pause();
-      video.muted = false;
-      select.value = videos[currentIndex].id;
-      showStatus('Autoplay is off. Choose a video from the list.');
-    }
+    autoplay = !autoplay; update();
+    if (autoplay) { video.muted = true; await load(index, true); }
+    else { video.pause(); video.muted = false; showStatus('Autoplay is off. Choose a video or press play.'); }
   });
-
-  // Automatically move to the next video when the current one ends.
-  video.addEventListener('ended', () => {
-    if (autoplayEnabled) {
-      nextVideo();
-    }
-  });
-
-  // If the user presses play manually, keep the carousel sequence.
-  video.addEventListener('play', () => {
-    if (autoplayEnabled) {
-      showStatus('');
-    }
-  });
-
-  // Initialize the player.
-  updateControls();
-  updateCounter();
-
-  // Autoplay starts muted. Some browsers may still require a user gesture.
-  video.muted = true;
-  playCurrentVideo();
-
+  video.addEventListener('ended', () => { if (autoplay && videos.length > 1) load(index + 1, true); });
+  video.addEventListener('error', () => { if (videos.length) showStatus('Could not load “' + videos[index].title + '”. Check that the generated video file exists.'); });
+  if (videos.length) {
+    select.disabled = false;
+    select.replaceChildren(...videos.map((v, i) => new Option(v.title || ('Video ' + (i + 1)), v.id)));
+    const requested = new URLSearchParams(location.search).get('video');
+    const requestedIndex = videos.findIndex(v => v.id === requested);
+    index = requestedIndex >= 0 ? requestedIndex : 0;
+    render(); update(); load(index);
+  } else {
+    select.replaceChildren(new Option('No videos available', '')); select.disabled = true; toggle.disabled = true;
+    counter.textContent = 'No videos found'; video.hidden = true; picker.hidden = true; carousel.hidden = true;
+    showStatus('No videos found. Add .mp4 or .mov files to the videos folder and rebuild the site.');
+  }
 })();
 </script>
-
 </body>
 </html>
