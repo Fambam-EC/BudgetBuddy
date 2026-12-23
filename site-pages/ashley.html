@@ -550,23 +550,6 @@
         </p>
 
       </div>
-
-      <!-- ADD YOUR VIDEOS BELOW -->
-      <script id="ashley-video-catalog" type="application/json">
-      [
-        {
-          "id": "race-1",
-          "title": "KrazyKart",
-          "src": "ashleyVideos/KrazyKart.mov"
-        },
-        {
-          "id": "race-2",
-          "title": "FunKart",
-          "src": "ashleyVideos/FunKart.mov"
-        }
-      ]
-      </script>
-
     </section>
 
   </main>
@@ -584,10 +567,18 @@
     const autoplayToggle = document.getElementById('autoplay-toggle');
     const autoplayLabel = document.getElementById('autoplay-label');
 
-    const videos = JSON.parse(
-      document.getElementById('ashley-video-catalog').textContent
-    );
-
+    const videos = [
+        {
+          "id": "race-1",
+          "title": "KrazyKart",
+          "src": "ashleyVideos/KrazyKart.mov"
+        },
+        {
+          "id": "race-2",
+          "title": "FunKart",
+          "src": "ashleyVideos/FunKart.mov"
+        }
+      ];
     let currentIndex = 0;
     let autoplay = true;
     let playbackRequest = 0;
