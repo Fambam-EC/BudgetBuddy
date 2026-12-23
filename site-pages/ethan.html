@@ -1,1231 +1,1257 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Ethan Cook is a software engineer building thoughtful web and cloud applications with Vue, React, SQL, Azure, and more.">
-  <meta name="theme-color" content="#10120f">
-  <title>Ethan Cook — Software Engineer</title>
-
-  <style>
-    :root {
-      color-scheme: dark;
-      --ink: #f4f2e9;
-      --muted: #aaa99e;
-      --paper: #10120f;
-      --panel: #181a16;
-      --line: #30322b;
-      --lime: #d7fb69;
-      --orange: #ff9b70;
-      --serif: Georgia, "Times New Roman", serif;
-      --sans: "Segoe UI", Arial, sans-serif;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: 6rem;
-    }
-
-    body {
-      min-width: 320px;
-      margin: 0;
-      background:
-        radial-gradient(ellipse at 89% 8%, rgb(215 251 105 / 6%), transparent 30rem),
-        var(--paper);
-      color: var(--ink);
-      font-family: var(--sans);
-      font-size: 1rem;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    a { color: inherit; }
-
-    a:focus-visible, button:focus-visible, select:focus-visible {
-      outline: 2px solid var(--lime);
-      outline-offset: 5px;
-    }
-
-    .shell {
-      width: min(1120px, calc(100% - 3rem));
-      margin-inline: auto;
-    }
-
-    .topbar {
-      display: flex;
-      min-height: 82px;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: .75rem;
-      color: var(--ink);
-      font-size: .9rem;
-      font-weight: 650;
-      text-decoration: none;
-    }
-
-    .brand-mark {
-      display: grid;
-      width: 35px;
-      height: 35px;
-      place-items: center;
-      border: 1px solid var(--lime);
-      border-radius: 50%;
-      color: var(--lime);
-      font-family: var(--serif);
-    }
-
-    .nav {
-      display: flex;
-      align-items: center;
-      gap: clamp(1rem, 3vw, 2.25rem);
-    }
-
-    .nav a {
-      color: var(--muted);
-      font-size: .72rem;
-      font-weight: 650;
-      text-decoration: none;
-      transition: color 160ms ease;
-    }
-
-    .nav a:hover { color: var(--lime); }
-
-    .nav .nav-contact {
-      padding: .65rem 1rem;
-      border: 1px solid #626449;
-      border-radius: 999px;
-      color: var(--lime);
-    }
-
-    .hero {
-      display: grid;
-      min-height: 585px;
-      grid-template-columns: minmax(0, 1.2fr) minmax(290px, .8fr);
-      align-items: center;
-      gap: clamp(2rem, 7vw, 7rem);
-      padding-block: 5rem 5.5rem;
-    }
-
-    .eyebrow, .section-index, .card-label, .footer-note {
-      font-size: .72rem;
-      font-weight: 650;
-      letter-spacing: .11em;
-      text-transform: uppercase;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: .65rem;
-      margin: 0 0 1.4rem;
-      color: var(--lime);
-    }
-
-    .eyebrow::before {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--lime);
-      content: "";
-    }
-
-    h1, h2, h3, p { margin-top: 0; }
-
-    h1 {
-      max-width: 700px;
-      margin-bottom: 1.5rem;
-      font-family: var(--serif);
-      font-size: clamp(3.8rem, 8vw, 7.25rem);
-      font-weight: 400;
-      letter-spacing: -.075em;
-      line-height: .94;
-    }
-
-    h1 span {
-      color: var(--lime);
-      font-style: italic;
-    }
-
-    .hero-copy {
-      max-width: 535px;
-      margin-bottom: 2rem;
-      color: #c4c3b9;
-      font-size: clamp(1.02rem, 1.5vw, 1.15rem);
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 1.25rem;
-    }
-
-    .button {
-      display: inline-flex;
-      min-height: 48px;
-      align-items: center;
-      justify-content: center;
-      gap: .65rem;
-      padding: .7rem 1.1rem;
-      border: 1px solid var(--lime);
-      border-radius: 999px;
-      background: var(--lime);
-      color: var(--paper);
-      font-size: .88rem;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      transition: background 160ms ease, color 160ms ease, transform 160ms ease;
-    }
-
-    .button:hover {
-      transform: translateY(-2px);
-      background: transparent;
-      color: var(--lime);
-    }
-
-    .text-link {
-      color: var(--muted);
-      font-size: .88rem;
-      text-underline-offset: 5px;
-    }
-
-    .hero-art {
-      position: relative;
-      display: grid;
-      min-height: 348px;
-      align-content: end;
-      overflow: hidden;
-      padding: 1.6rem;
-      border: 1px solid #414437;
-      border-radius: 3px;
-      background:
-        linear-gradient(135deg, transparent 49.8%, rgb(215 251 105 / 12%) 50%, transparent 50.2%),
-        linear-gradient(45deg, transparent 49.8%, rgb(215 251 105 / 9%) 50%, transparent 50.2%),
-        radial-gradient(ellipse at 50% 38%, rgb(215 251 105 / 10%), transparent 53%),
-        #171a14;
-    }
-
-    .hero-art::before, .hero-art::after {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: min(76%, 270px);
-      aspect-ratio: 1;
-      border: 1px solid rgb(215 251 105 / 27%);
-      border-radius: 50%;
-      content: "";
-      transform: translate(-50%, -50%);
-    }
-
-    .hero-art::after {
-      width: min(54%, 190px);
-      border-color: rgb(215 251 105 / 44%);
-    }
-
-    .orbit-core {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      display: grid;
-      width: 82px;
-      height: 82px;
-      place-items: center;
-      border: 1px solid rgb(215 251 105 / 65%);
-      border-radius: 50%;
-      background: #20251a;
-      color: var(--lime);
-      font-family: var(--serif);
-      font-size: 1.45rem;
-      transform: translate(-50%, -50%);
-    }
-
-    .orbit-dot {
-      position: absolute;
-      z-index: 1;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--orange);
-      box-shadow: 0 0 20px rgb(255 155 112 / 55%);
-    }
-
-    .orbit-dot.one { top: 22%; left: 33%; }
-    .orbit-dot.two {
-      top: 49%;
-      right: 18%;
-      width: 7px;
-      height: 7px;
-      background: var(--lime);
-    }
-
-    .orbit-dot.three {
-      bottom: 34%;
-      left: 17%;
-      width: 6px;
-      height: 6px;
-      background: var(--lime);
-    }
-
-    .art-caption {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 1rem;
-      color: var(--muted);
-      font-size: .75rem;
-    }
-
-    .art-caption strong {
-      color: var(--ink);
-      font-size: .88rem;
-      font-weight: 600;
-    }
-
-    .section {
-      padding-block: 5rem;
-      border-top: 1px solid var(--line);
-    }
-
-    .section-heading {
-      display: grid;
-      grid-template-columns: .72fr 1.28fr;
-      gap: 2rem;
-      align-items: start;
-      margin-bottom: 2.5rem;
-    }
-
-    .section-index {
-      margin: .5rem 0 0;
-      color: var(--lime);
-    }
-
-    h2 {
-      max-width: 690px;
-      margin-bottom: 0;
-      font-family: var(--serif);
-      font-size: clamp(2.35rem, 5vw, 4rem);
-      font-weight: 400;
-      letter-spacing: -.055em;
-      line-height: 1.06;
-    }
-
-    .highlights {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1rem;
-    }
-
-    .highlight-card, .experience-card, .education-card {
-      border: 1px solid var(--line);
-      background: var(--panel);
-    }
-
-    .highlight-card {
-      min-height: 215px;
-      padding: 1.45rem;
-    }
-
-    .card-label {
-      display: block;
-      margin-bottom: 2rem;
-      color: var(--muted);
-      font-size: .65rem;
-    }
-
-    .highlight-value {
-      display: block;
-      margin-bottom: .25rem;
-      color: var(--lime);
-      font-family: var(--serif);
-      font-size: clamp(2rem, 4vw, 3rem);
-      letter-spacing: -.055em;
-      line-height: 1.08;
-    }
-
-    .highlight-detail {
-      margin: 0;
-      color: #c4c3b9;
-      font-size: .9rem;
-    }
-
-    .career-grid {
-      display: grid;
-      grid-template-columns: 1fr .77fr;
-      gap: 1rem;
-    }
-
-    .experience-card, .education-card {
-      padding: clamp(1.4rem, 3vw, 2rem);
-    }
-
-    .card-topline {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: start;
-      justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 2rem;
-    }
-
-    .card-topline .card-label { margin-bottom: .6rem; }
-
-    .card-topline h3, .education-card h3 {
-      margin-bottom: .25rem;
-      font-size: 1.15rem;
-      font-weight: 600;
-    }
-
-    .company, .education-place, .date {
-      color: var(--muted);
-      font-size: .85rem;
-    }
-
-    .date { white-space: nowrap; }
-
-    .role-note {
-      display: inline-flex;
-      align-items: center;
-      gap: .5rem;
-      margin: 0 0 1.5rem;
-      color: var(--lime);
-      font-size: .82rem;
-      font-weight: 600;
-    }
-
-    .role-note::before {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--lime);
-      content: "";
-    }
-
-    .impact-list {
-      display: grid;
-      gap: .85rem;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .impact-list li {
-      position: relative;
-      padding-left: 1.1rem;
-      color: #c4c3b9;
-      font-size: .92rem;
-    }
-
-    .impact-list li::before {
-      position: absolute;
-      top: .65rem;
-      left: 0;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--orange);
-      content: "";
-    }
-
-    .education-card {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .education-card .card-label { margin-bottom: auto; }
-
-    .education-card h3 {
-      margin-top: 2.5rem;
-      font-family: var(--serif);
-      font-size: 1.8rem;
-      font-weight: 400;
-    }
-
-    .honors {
-      display: inline-flex;
-      width: fit-content;
-      align-items: center;
-      gap: .5rem;
-      margin-top: 1.5rem;
-      padding: .5rem .75rem;
-      border: 1px solid #626449;
-      border-radius: 999px;
-      color: var(--lime);
-      font-size: .76rem;
-      font-weight: 600;
-    }
-
-    .honors::before {
-      color: var(--orange);
-      content: "✳";
-    }
-
-    .skills-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: .65rem;
-    }
-
-    .skill {
-      padding: .65rem .9rem;
-      border: 1px solid #41433a;
-      border-radius: 999px;
-      color: #deddd3;
-      font-size: .85rem;
-    }
-
-    .skill.featured {
-      border-color: #626449;
-      color: var(--lime);
-    }
-
-    .skills-note {
-      max-width: 530px;
-      margin: 1.5rem 0 0;
-      color: var(--muted);
-      font-size: .9rem;
-    }
-
-    .doom-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 220px;
-      gap: 1rem;
-    }
-
-    .doom-frame-wrap {
-      position: relative;
-      overflow: hidden;
-      aspect-ratio: 16 / 10;
-      min-height: 380px;
-      border: 1px solid #414437;
-      background: #080908;
-    }
-
-    .doom-frame-wrap iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
-    .doom-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      padding: 1.35rem;
-      border: 1px solid var(--line);
-      background: var(--panel);
-    }
-
-    .doom-controls h3 {
-      margin-bottom: .25rem;
-      font-family: var(--serif);
-      font-size: 1.35rem;
-      font-weight: 400;
-    }
-
-    .doom-controls p {
-      margin-bottom: 0;
-      color: var(--muted);
-      font-size: .86rem;
-    }
-
-    .doom-controls kbd {
-      display: inline-block;
-      min-width: 1.7em;
-      margin: 0 .15em .25em 0;
-      padding: .15rem .35rem;
-      border: 1px solid #626449;
-      border-bottom-width: 3px;
-      border-radius: 4px;
-      background: #24271f;
-      color: var(--ink);
-      font-size: .78rem;
-      text-align: center;
-    }
-
-    .doom-controls .button {
-      width: 100%;
-      margin-top: auto;
-    }
-
-    /* Video carousel */
-
-    .video-frame {
-      overflow: hidden;
-      max-width: 960px;
-      margin-inline: auto;
-      border: 1px solid #414437;
-      background: #080908;
-    }
-
-    .video-frame video {
-      display: block;
-      width: 100%;
-      max-height: 540px;
-      aspect-ratio: 16 / 9;
-      background: #080908;
-      object-fit: contain;
-    }
-
-    .video-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      max-width: 960px;
-      margin: 0 auto 1rem;
-      padding: 1rem;
-      border: 1px solid var(--line);
-      background: var(--panel);
-    }
-
-    .autoplay-button {
-      display: inline-flex;
-      align-items: center;
-      gap: .65rem;
-      min-height: 44px;
-      padding: .65rem 1rem;
-      border: 1px solid #626449;
-      border-radius: 999px;
-      background: transparent;
-      color: var(--ink);
-      font: inherit;
-      font-size: .85rem;
-      font-weight: 650;
-      cursor: pointer;
-    }
-
-    .autoplay-button[aria-pressed="true"] {
-      border-color: var(--lime);
-      color: var(--lime);
-    }
-
-    .autoplay-indicator {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #777;
-    }
-
-    .autoplay-button[aria-pressed="true"] .autoplay-indicator {
-      background: var(--lime);
-      box-shadow: 0 0 10px var(--lime);
-    }
-
-    .video-picker {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: .75rem;
-      max-width: 960px;
-      margin: 0 auto 1rem;
-    }
-
-    .video-picker label { color: var(--muted); }
-
-    .video-picker select {
-      max-width: 100%;
-      padding: .65rem 2rem .65rem .75rem;
-      border: 1px solid var(--line);
-      border-radius: 3px;
-      background: var(--panel);
-      color: var(--ink);
-      font: inherit;
-    }
-
-    .video-picker[hidden] { display: none; }
-
-    .video-carousel { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.75rem; max-width:960px; margin:1rem auto 0; }
-    .video-carousel[hidden] { display:none; }
-    .carousel-track { display:grid; grid-auto-columns:minmax(140px,1fr); grid-auto-flow:column; gap:.75rem; overflow-x:auto; padding:.35rem .15rem .75rem; scroll-snap-type:x mandatory; scrollbar-width:thin; }
-    .carousel-card { min-width:0; padding:.85rem; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--ink); text-align:left; cursor:pointer; scroll-snap-align:start; }
-    .carousel-card[aria-current="true"] { border-color:var(--lime); box-shadow:0 0 0 1px var(--lime); }
-    .carousel-card .race-number { display:block; margin-bottom:.3rem; color:var(--lime); font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
-    .carousel-card .race-title { display:block; overflow-wrap:anywhere; font-weight:700; }
-    .carousel-arrow { display:grid; width:42px; height:42px; place-items:center; border:1px solid var(--line); border-radius:50%; background:var(--panel); color:var(--lime); font:inherit; font-size:1.2rem; cursor:pointer; }
-    .carousel-arrow:disabled { opacity:.35; cursor:not-allowed; }
-    .carousel-card:focus-visible,.carousel-arrow:focus-visible { outline:2px solid var(--lime); outline-offset:3px; }
-    @media(max-width:480px) { .carousel-track { grid-auto-columns:minmax(125px,65%); } }
-
-
-    .video-status {
-      max-width: 960px;
-      margin: 0 auto 1rem;
-      color: var(--orange);
-    }
-
-    .video-counter {
-      color: var(--muted);
-      font-size: .82rem;
-    }
-
-    .contact-section {
-      padding-block: 5rem 4.5rem;
-      border-top: 1px solid var(--line);
-    }
-
-    .contact-layout {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 2rem;
-    }
-
-    .contact-layout h2 { max-width: 590px; }
-    .contact-layout .eyebrow { margin-bottom: 1rem; }
-
-    .contact-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1.25rem;
-    }
-
-    .contact-links a {
-      color: var(--lime);
-      font-size: .88rem;
-      text-underline-offset: 5px;
-    }
-
-    .footer {
-      display: flex;
-      min-height: 70px;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-    }
-
-    .footer p { margin: 0; }
-
-    .footer-note {
-      font-size: .62rem;
-      letter-spacing: .08em;
-    }
-
-    /* LiBot game */
-
-    .game-card {
-      margin: 2rem 0;
-      padding: 1.5rem;
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      background: var(--panel);
-    }
-
-    .game-card__header {
-      display: flex;
-      justify-content: space-between;
-      align-items: start;
-      gap: 1rem;
-      flex-wrap: wrap;
-      margin-bottom: 1rem;
-    }
-
-    .game-card h3 { margin: .4rem 0; }
-
-    .game-card a { text-underline-offset: 4px; }
-
-    .game-frame {
-      overflow: hidden;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      min-height: 320px;
-      background: #090909;
-      border-radius: 12px;
-    }
-
-    .game-frame iframe {
-      width: 100%;
-      height: 100%;
-      min-height: 320px;
-      border: 0;
-    }
-
-    .game-card__footer {
-      margin-bottom: 0;
-      font-size: .85rem;
-      opacity: .75;
-    }
-
-    @media (max-width: 760px) {
-      .hero {
-        min-height: auto;
-        grid-template-columns: 1fr;
-        gap: 3rem;
-        padding-block: 4.5rem;
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Ethan Cook is a software engineer building thoughtful web and cloud applications with Vue, React, SQL, Azure, and more."
+    >
+    <meta name="theme-color" content="#10120f">
+    <title>Ethan Cook — Software Engineer</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #f4f2e9;
+        --muted: #aaa99e;
+        --paper: #10120f;
+        --panel: #181a16;
+        --line: #30322b;
+        --lime: #d7fb69;
+        --orange: #ff9b70;
+        --serif: Georgia, "Times New Roman", serif;
+        --sans: "Segoe UI", Arial, sans-serif;
       }
 
-      .hero-art { min-height: 300px; }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 6rem;
+      }
+
+      body {
+        min-width: 320px;
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 89% 8%, rgb(215 251 105 / 6%), transparent 30rem),
+          var(--paper);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 1rem;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      a:focus-visible {
+        outline: 2px solid var(--lime);
+        outline-offset: 5px;
+      }
+
+      .shell {
+        width: min(1120px, calc(100% - 3rem));
+        margin-inline: auto;
+      }
+
+      .topbar {
+        display: flex;
+        min-height: 82px;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--ink);
+        font-size: 0.9rem;
+        font-weight: 650;
+        letter-spacing: -0.025em;
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 35px;
+        height: 35px;
+        place-items: center;
+        border: 1px solid var(--lime);
+        border-radius: 50%;
+        color: var(--lime);
+        font-family: var(--serif);
+        font-size: 0.9rem;
+        font-weight: 400;
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: clamp(1rem, 3vw, 2.25rem);
+      }
+
+      .nav a,
+      .eyebrow,
+      .section-index,
+      .card-label,
+      .footer-note {
+        font-size: 0.72rem;
+        font-weight: 650;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+      }
+
+      .nav a {
+        color: var(--muted);
+        letter-spacing: 0.04em;
+        text-decoration: none;
+        transition: color 160ms ease;
+      }
+
+      .nav a:hover {
+        color: var(--lime);
+      }
+
+      .nav .nav-contact {
+        padding: 0.65rem 1rem;
+        border: 1px solid #626449;
+        border-radius: 999px;
+        color: var(--lime);
+      }
+
+      .hero {
+        display: grid;
+        min-height: 585px;
+        grid-template-columns: minmax(0, 1.2fr) minmax(290px, 0.8fr);
+        align-items: center;
+        gap: clamp(2rem, 7vw, 7rem);
+        padding-block: 5rem 5.5rem;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        margin: 0 0 1.4rem;
+        color: var(--lime);
+      }
+
+      .eyebrow::before {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--lime);
+        content: "";
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        max-width: 700px;
+        margin-bottom: 1.5rem;
+        font-family: var(--serif);
+        font-size: clamp(3.8rem, 8vw, 7.25rem);
+        font-weight: 400;
+        letter-spacing: -0.075em;
+        line-height: 0.94;
+      }
+
+      h1 span {
+        color: var(--lime);
+        font-style: italic;
+      }
+
+      .hero-copy {
+        max-width: 535px;
+        margin-bottom: 2rem;
+        color: #c4c3b9;
+        font-size: clamp(1.02rem, 1.5vw, 1.15rem);
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1.25rem;
+      }
+
+      .button {
+        display: inline-flex;
+        min-height: 48px;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+        padding: 0.7rem 1.1rem;
+        border: 1px solid var(--lime);
+        border-radius: 999px;
+        background: var(--lime);
+        color: var(--paper);
+        font-size: 0.88rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+      }
+
+      .button:hover {
+        transform: translateY(-2px);
+        background: transparent;
+        color: var(--lime);
+      }
+
+      .text-link {
+        color: var(--muted);
+        font-size: 0.88rem;
+        text-decoration-color: #66665d;
+        text-underline-offset: 5px;
+      }
+
+      .text-link:hover {
+        color: var(--ink);
+      }
+
+      .hero-art {
+        position: relative;
+        display: grid;
+        min-height: 348px;
+        align-content: end;
+        overflow: hidden;
+        padding: 1.6rem;
+        border: 1px solid #414437;
+        border-radius: 3px;
+        background:
+          linear-gradient(135deg, transparent 49.8%, rgb(215 251 105 / 12%) 50%, transparent 50.2%),
+          linear-gradient(45deg, transparent 49.8%, rgb(215 251 105 / 9%) 50%, transparent 50.2%),
+          radial-gradient(ellipse at 50% 38%, rgb(215 251 105 / 10%), transparent 53%),
+          #171a14;
+        background-size: 100% 100%, 100% 100%, 100% 100%, auto;
+      }
+
+      .hero-art::before,
+      .hero-art::after {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: min(76%, 270px);
+        aspect-ratio: 1;
+        border: 1px solid rgb(215 251 105 / 27%);
+        border-radius: 50%;
+        content: "";
+        transform: translate(-50%, -50%);
+      }
+
+      .hero-art::after {
+        width: min(54%, 190px);
+        border-color: rgb(215 251 105 / 44%);
+      }
+
+      .orbit-core {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        display: grid;
+        width: 82px;
+        height: 82px;
+        place-items: center;
+        border: 1px solid rgb(215 251 105 / 65%);
+        border-radius: 50%;
+        background: #20251a;
+        color: var(--lime);
+        font-family: var(--serif);
+        font-size: 1.45rem;
+        transform: translate(-50%, -50%);
+      }
+
+      .orbit-dot {
+        position: absolute;
+        z-index: 1;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--orange);
+        box-shadow: 0 0 20px rgb(255 155 112 / 55%);
+      }
+
+      .orbit-dot.one {
+        top: 22%;
+        left: 33%;
+      }
+
+      .orbit-dot.two {
+        top: 49%;
+        right: 18%;
+        width: 7px;
+        height: 7px;
+        background: var(--lime);
+      }
+
+      .orbit-dot.three {
+        bottom: 34%;
+        left: 17%;
+        width: 6px;
+        height: 6px;
+        background: var(--lime);
+      }
+
+      .art-caption {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 1rem;
+        color: var(--muted);
+        font-size: 0.75rem;
+      }
+
+      .art-caption strong {
+        color: var(--ink);
+        font-size: 0.88rem;
+        font-weight: 600;
+      }
+
+      .section {
+        padding-block: 5rem;
+        border-top: 1px solid var(--line);
+      }
 
       .section-heading {
-        grid-template-columns: 1fr;
+        display: grid;
+        grid-template-columns: 0.72fr 1.28fr;
+        gap: 2rem;
+        align-items: start;
+        margin-bottom: 2.5rem;
+      }
+
+      .section-index {
+        margin: 0.5rem 0 0;
+        color: var(--lime);
+      }
+
+      h2 {
+        max-width: 690px;
+        margin-bottom: 0;
+        font-family: var(--serif);
+        font-size: clamp(2.35rem, 5vw, 4rem);
+        font-weight: 400;
+        letter-spacing: -0.055em;
+        line-height: 1.06;
+      }
+
+      .highlights {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
         gap: 1rem;
       }
 
-      .highlights, .career-grid, .doom-layout {
-        grid-template-columns: 1fr;
+      .highlight-card,
+      .experience-card,
+      .education-card {
+        border: 1px solid var(--line);
+        background: var(--panel);
       }
 
-      .highlight-card { min-height: 0; }
-      .card-label { margin-bottom: 1.2rem; }
+      .highlight-card {
+        min-height: 215px;
+        padding: 1.45rem;
+      }
 
-      .doom-frame-wrap { min-height: 300px; }
-      .education-card { min-height: 250px; }
+      .card-label {
+        display: block;
+        margin-bottom: 2rem;
+        color: var(--muted);
+        font-size: 0.65rem;
+      }
 
-      .contact-layout {
+      .highlight-value {
+        display: block;
+        margin-bottom: 0.25rem;
+        color: var(--lime);
+        font-family: var(--serif);
+        font-size: clamp(2rem, 4vw, 3rem);
+        letter-spacing: -0.055em;
+        line-height: 1.08;
+      }
+
+      .highlight-detail {
+        margin: 0;
+        color: #c4c3b9;
+        font-size: 0.9rem;
+      }
+
+      .career-grid {
+        display: grid;
+        grid-template-columns: 1fr 0.77fr;
+        gap: 1rem;
+      }
+
+      .experience-card,
+      .education-card {
+        padding: clamp(1.4rem, 3vw, 2rem);
+      }
+
+      .card-topline {
+        display: flex;
+        flex-wrap: wrap;
         align-items: start;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+
+      .card-topline .card-label {
+        margin-bottom: 0.6rem;
+      }
+
+      .card-topline h3,
+      .education-card h3 {
+        margin-bottom: 0.25rem;
+        font-size: 1.15rem;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+      }
+
+      .company,
+      .education-place,
+      .date {
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      .date {
+        white-space: nowrap;
+      }
+
+      .role-note {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0 0 1.5rem;
+        color: var(--lime);
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+
+      .role-note::before {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--lime);
+        content: "";
+      }
+
+      .impact-list {
+        display: grid;
+        gap: 0.85rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .impact-list li {
+        position: relative;
+        padding-left: 1.1rem;
+        color: #c4c3b9;
+        font-size: 0.92rem;
+      }
+
+      .impact-list li::before {
+        position: absolute;
+        top: 0.65rem;
+        left: 0;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--orange);
+        content: "";
+      }
+
+      .education-card {
+        display: flex;
         flex-direction: column;
       }
-    }
 
-    @media (max-width: 480px) {
-      .shell { width: min(100% - 2rem, 1120px); }
-      .topbar { min-height: 70px; }
-      .nav { gap: .85rem; }
-      .nav a { font-size: .69rem; }
-      .nav .nav-contact { padding: .5rem .7rem; }
+      .education-card .card-label {
+        margin-bottom: auto;
+      }
+
+      .education-card h3 {
+        margin-top: 2.5rem;
+        font-family: var(--serif);
+        font-size: 1.8rem;
+        font-weight: 400;
+        letter-spacing: -0.045em;
+        line-height: 1.2;
+      }
+
+      .honors {
+        display: inline-flex;
+        width: fit-content;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 1.5rem;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid #626449;
+        border-radius: 999px;
+        color: var(--lime);
+        font-size: 0.76rem;
+        font-weight: 600;
+      }
+
+      .honors::before {
+        color: var(--orange);
+        content: "✳";
+      }
+
+      .skills-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+      }
+
+      .skill {
+        padding: 0.65rem 0.9rem;
+        border: 1px solid #41433a;
+        border-radius: 999px;
+        color: #deddd3;
+        font-size: 0.85rem;
+      }
+
+      .skill.featured {
+        border-color: #626449;
+        color: var(--lime);
+      }
+
+      .skills-note {
+        max-width: 530px;
+        margin: 1.5rem 0 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .doom-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 220px;
+        gap: 1rem;
+        align-items: stretch;
+      }
 
       .doom-frame-wrap {
-        aspect-ratio: 4 / 3;
-        min-height: 270px;
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 16 / 10;
+        min-height: 380px;
+        border: 1px solid #414437;
+        border-radius: 3px;
+        background: #080908;
       }
 
-      .hero { padding-block: 3.5rem; }
+      .doom-frame-wrap iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
 
-      h1 { font-size: clamp(3.5rem, 17vw, 5rem); }
+      .doom-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1.35rem;
+        border: 1px solid var(--line);
+        background: var(--panel);
+      }
 
-      .section, .contact-section { padding-block: 3.75rem; }
+      .doom-controls h3 {
+        margin-bottom: 0.25rem;
+        font-family: var(--serif);
+        font-size: 1.35rem;
+        font-weight: 400;
+      }
+
+      .doom-controls p {
+        margin-bottom: 0;
+        color: var(--muted);
+        font-size: 0.86rem;
+      }
+
+      .doom-controls kbd {
+        display: inline-block;
+        min-width: 1.7em;
+        margin: 0 0.15em 0.25em 0;
+        padding: 0.15rem 0.35rem;
+        border: 1px solid #626449;
+        border-bottom-width: 3px;
+        border-radius: 4px;
+        background: #24271f;
+        color: var(--ink);
+        font-size: 0.78rem;
+        text-align: center;
+      }
+
+      .doom-controls .button {
+        width: 100%;
+        margin-top: auto;
+      }
+
+      .video-frame {
+        overflow: hidden;
+        max-width: 960px;
+        margin-inline: auto;
+        border: 1px solid #414437;
+        border-radius: 3px;
+        background: #080908;
+      }
+
+      .video-frame video {
+        display: block;
+        width: 100%;
+        max-height: 540px;
+        background: #080908;
+      }
+
+      .video-picker {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+        max-width: 960px;
+        margin: 0 auto 1rem;
+      }
+
+      .video-picker label {
+        color: var(--muted);
+      }
+
+      .video-picker select {
+        max-width: 100%;
+        padding: 0.65rem 2rem 0.65rem 0.75rem;
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        background: var(--panel);
+        color: var(--ink);
+        font: inherit;
+      }
+
+      .video-status {
+        max-width: 960px;
+        margin: 0 auto 1rem;
+        color: var(--orange);
+      }
+
+      .contact-section {
+        padding-block: 5rem 4.5rem;
+        border-top: 1px solid var(--line);
+      }
+
+      .contact-layout {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 2rem;
+      }
+
+      .contact-layout h2 {
+        max-width: 590px;
+      }
+
+      .contact-layout .eyebrow {
+        margin-bottom: 1rem;
+      }
+
+      .contact-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.25rem;
+      }
+
+      .contact-links a {
+        color: var(--lime);
+        font-size: 0.88rem;
+        text-decoration-color: #626449;
+        text-underline-offset: 5px;
+      }
 
       .footer {
-        align-items: start;
-        flex-direction: column;
-        justify-content: center;
-        padding-block: 1rem;
+        display: flex;
+        min-height: 70px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
       }
 
-      .game-card { padding: 1rem; }
-
-      .game-frame, .game-frame iframe { min-height: 260px; }
-
-      .video-controls { align-items: flex-start; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        scroll-behavior: auto !important;
-        transition-duration: .01ms !important;
+      .footer p {
+        margin: 0;
       }
+
+      .footer-note {
+        font-size: 0.62rem;
+        letter-spacing: 0.08em;
+      }
+
+      @media (max-width: 760px) {
+        .hero {
+          min-height: auto;
+          grid-template-columns: 1fr;
+          gap: 3rem;
+          padding-block: 4.5rem;
+        }
+
+        .hero-art {
+          min-height: 300px;
+        }
+
+        .section-heading {
+          grid-template-columns: 1fr;
+          gap: 1rem;
+        }
+
+        .highlights {
+          grid-template-columns: 1fr;
+        }
+
+        .highlight-card {
+          min-height: 0;
+        }
+
+        .card-label {
+          margin-bottom: 1.2rem;
+        }
+
+        .career-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .doom-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .doom-frame-wrap {
+          min-height: 300px;
+        }
+
+        .education-card {
+          min-height: 250px;
+        }
+
+        .contact-layout {
+          align-items: start;
+          flex-direction: column;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .shell {
+          width: min(100% - 2rem, 1120px);
+        }
+
+        .topbar {
+          min-height: 70px;
+        }
+
+        .nav {
+          gap: 0.85rem;
+        }
+
+        .nav a {
+          font-size: 0.69rem;
+        }
+
+        .nav .nav-contact {
+          padding: 0.5rem 0.7rem;
+        }
+
+        .doom-frame-wrap {
+          aspect-ratio: 4 / 3;
+          min-height: 270px;
+        }
+
+        .hero {
+          padding-block: 3.5rem;
+        }
+
+        h1 {
+          font-size: clamp(3.5rem, 17vw, 5rem);
+        }
+
+        .section,
+        .contact-section {
+          padding-block: 3.75rem;
+        }
+
+        .footer {
+          align-items: start;
+          flex-direction: column;
+          justify-content: center;
+          padding-block: 1rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+        .game-card {
+    margin: 2rem 0;
+    padding: 1.5rem;
+    border: 1px solid var(--border-color, #333);
+    border-radius: 20px;
+    background: var(--card-bg, #151515);
+    color: var(--text-color, #fff);
+  }
+
+  .game-card__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .game-card h3 {
+    margin: 0.4rem 0;
+  }
+
+  .game-card__header p {
+    line-height: 1.6;
+  }
+
+  .game-card a {
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  .game-card .eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    opacity: 0.65;
+  }
+
+  .game-frame {
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 320px;
+    background: #090909;
+    border-radius: 12px;
+  }
+
+  .game-frame iframe {
+    width: 100%;
+    height: 100%;
+    min-height: 320px;
+    border: 0;
+  }
+
+  .asteroids-frame { aspect-ratio: 16 / 10; min-height: 0; background: #080c18; }
+  .asteroids-frame iframe { display: block; min-height: 0; height: 100%; }
+
+  .game-card__footer {
+    font-size: 0.85rem;
+    opacity: 0.75;
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 600px) {
+    .game-card {
+      padding: 1rem;
     }
-  </style>
-</head>
 
-<body>
+    .game-frame,
+    .game-frame iframe {
+      min-height: 260px;
+    }
 
-<header class="shell topbar">
-  <a class="brand" href="#home" aria-label="Ethan Cook, home">
-    <span class="brand-mark" aria-hidden="true">EC</span>
-    <span>Ethan Cook</span>
-  </a>
+    .asteroids-frame { aspect-ratio: 4 / 3; min-height: 0; }
 
-  <nav class="nav" aria-label="Main navigation">
-    <a href="#career">Career</a>
-    <a href="#toolkit">Toolkit</a>
-    <a href="#video">Video</a>
-    <a href="#doom">Doom</a>
-    <a class="nav-contact" href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
-  </nav>
-</header>
+    .asteroids-frame {
+      aspect-ratio: 4 / 3;
+      min-height: 0;
+    }
+  }
+    </style>
+  </head>
+  <body>
+    <header class="shell topbar">
+      <a class="brand" href="#home" aria-label="Ethan Cook, home">
+        <span class="brand-mark" aria-hidden="true">EC</span>
+        <span>Ethan Cook</span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#career">Career</a>
+        <a href="#toolkit">Toolkit</a>
+        <a href="#video">Video</a>
+        <a href="#doom">Doom</a>
+        <a href="#asteroids">Asteroids</a>
+        <a class="nav-contact" href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
 
-<main>
-
-  <section class="shell hero" id="home" aria-labelledby="hero-title">
-    <div>
-      <p class="eyebrow">Software engineer · Wisconsin</p>
-      <h1 id="hero-title">Ethan<br><span>Cook.</span></h1>
-
-      <p class="hero-copy">
-        I design and build dependable full-stack systems, AI-enabled workflows, and developer tools
-        that connect product intent, engineering execution, and measurable business value. With five
-        years of hands-on experience, I focus on scalable systems that are practical, secure, and built
-        to deliver real-world impact.
-      </p>
-
-      <div class="hero-actions">
-        <a class="button" href="#career">Explore my career <span aria-hidden="true">↓</span></a>
-        <a class="text-link" href="mailto:ethan.cook12@outlook.com">Let's connect</a>
-      </div>
-    </div>
-
-    <div class="hero-art" aria-label="Abstract orbital illustration">
-      <span class="orbit-dot one" aria-hidden="true"></span>
-      <span class="orbit-dot two" aria-hidden="true"></span>
-      <span class="orbit-dot three" aria-hidden="true"></span>
-      <span class="orbit-core" aria-hidden="true">EC</span>
-      <div class="art-caption">
-        <strong>Curious by nature.</strong>
-        <span>Building with purpose.</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="shell section" id="career" aria-labelledby="highlights-title">
-    <div class="section-heading">
-      <p class="section-index">01 / The highlights</p>
-      <h2 id="highlights-title">A career shaped by product thinking, technical depth, and execution.</h2>
-    </div>
-
-    <div class="highlights">
-      <article class="highlight-card">
-        <span class="card-label">Experience</span>
-        <strong class="highlight-value">5+ years</strong>
-        <p class="highlight-detail">Software engineering across product, platform, and AI-enabled workflows</p>
-      </article>
-
-      <article class="highlight-card">
-        <span class="card-label">Career growth</span>
-        <strong class="highlight-value">Developer II</strong>
-        <p class="highlight-detail">Promoted through hands-on product and platform delivery</p>
-      </article>
-
-      <article class="highlight-card">
-        <span class="card-label">Product impact</span>
-        <strong class="highlight-value">20% lower</strong>
-        <p class="highlight-detail">User rejection rates after delivering Vue and workflow improvements</p>
-      </article>
-    </div>
-
-    <div class="highlights" style="margin-top: 1rem;">
-      <article class="highlight-card">
-        <span class="card-label">AI workflow</span>
-        <strong class="highlight-value">Private + fast</strong>
-        <p class="highlight-detail">Self-hosted Qwen-based coding assistant behind Cloudflare</p>
-      </article>
-
-      <article class="highlight-card">
-        <span class="card-label">Developer automation</span>
-        <strong class="highlight-value">40K+</strong>
-        <p class="highlight-detail">Page views from developer-focused product and automation work</p>
-      </article>
-
-      <article class="highlight-card">
-        <span class="card-label">Why it matters</span>
-        <strong class="highlight-value">AI + product</strong>
-        <p class="highlight-detail">Combining shipping velocity with secure, practical engineering decisions</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="shell section" aria-labelledby="journey-title">
-    <div class="section-heading">
-      <p class="section-index">02 / The journey</p>
-      <h2 id="journey-title">Engineering decisions that improve reliability, usability, and outcomes.</h2>
-    </div>
-
-    <div class="career-grid">
-      <article class="experience-card">
-        <div class="card-topline">
-          <div>
-            <span class="card-label">Professional experience</span>
-            <h3>Software Engineer II</h3>
-            <span class="company">Generac Power Systems</span>
-          </div>
-          <span class="date">March 2025 — Present</span>
-        </div>
-
-        <p class="role-note">Promoted to Developer II</p>
-
-        <ul class="impact-list">
-          <li>Delivered Vue.js and full-stack platform features that reduced user rejection rates by 20%.</li>
-          <li>Built and maintained CI/CD pipelines with Azure Pipelines and GitHub Actions to improve delivery reliability.</li>
-          <li>Built unit, integration, and end-to-end test suites to strengthen release quality and reduce regression risk.</li>
-          <li>Explored AI-assisted developer workflows with a self-hosted Qwen coding server, improving private experimentation and productivity.</li>
-          <li>Collaborated in Agile teams, mentored junior engineers, and reviewed code with a strong emphasis on maintainability.</li>
-        </ul>
-      </article>
-
-      <article class="education-card">
-        <span class="card-label">Education</span>
-        <h3>B.S. in Computer Science</h3>
-        <p class="education-place">Southern New Hampshire University<br>Manchester, New Hampshire</p>
-        <span class="honors">Graduated with Honors</span>
-      </article>
-    </div>
-  </section>
-
-  <section class="shell section" id="toolkit" aria-labelledby="toolkit-title">
-    <div class="section-heading">
-      <p class="section-index">03 / The toolkit</p>
-      <h2 id="toolkit-title">A pragmatic engineering toolkit built for scalable product delivery.</h2>
-    </div>
-
-    <div class="skills-wrap" aria-label="Technologies and tools">
-      <span class="skill featured">Vue</span>
-      <span class="skill featured">React</span>
-      <span class="skill featured">SQL</span>
-      <span class="skill">Cosmos DB</span>
-      <span class="skill featured">Azure</span>
-      <span class="skill">Cloudflare</span>
-      <span class="skill featured">AI workflows</span>
-      <span class="skill">LLM tooling</span>
-      <span class="skill">C#</span>
-      <span class="skill">TypeScript</span>
-      <span class="skill">JavaScript</span>
-      <span class="skill">Node.js</span>
-      <span class="skill">AWS</span>
-      <span class="skill">Docker</span>
-      <span class="skill">CI/CD</span>
-      <span class="skill">Automated testing</span>
-      <span class="skill">Agile / Scrum</span>
-      <span class="skill">Product thinking</span>
-    </div>
-
-    <p class="skills-note">
-      I work across the full product stack—building polished user experiences, dependable cloud-backed services,
-      and the engineering systems that keep delivery moving. My focus is on creating software that is not only
-      technically sound, but also operationally reliable and valuable in real use.
-    </p>
-
-    <p class="skills-note">
-      I also run a self-hosted AI server behind a Cloudflare tunnel using Qwen3.8-Flash-Next Coder.
-      This creates a private, always-available engineering assistant for prototyping, automation,
-      research, and experimentation while preserving control over security, performance, and cost.
-      The result is stronger privacy, lower latency, greater infrastructure flexibility, and a workflow
-      tailored to high-velocity product and engineering work.
-    </p>
-
-    <p class="skills-note">
-      In parallel, I build AI-enabled productivity systems for developer workflows and product experiments,
-      including automation that generates learning content and refreshes coding challenges in GitHub Actions.
-      These practical experiments reinforce how I work: turning emerging AI capabilities into useful,
-      measurable, and maintainable user value.
-    </p>
-
-    <p class="skills-note">
-      Within the first month, a personal project surpassed 40,000 page views after publishing developer-focused
-      experiences including learning content, coding playgrounds, and scheduling tools. It reinforced the value
-      of building practical, user-centered products that solve real developer problems while staying grounded in
-      reliability, performance, and thoughtful product design.
-    </p>
-  </section>
-
-  <!-- VIDEO CAROUSEL -->
-  <section class="shell section" id="video" aria-labelledby="video-title">
-    <div class="section-heading"><p class="section-index">04 / Video</p><h2 id="video-title">The Ethan Kart video lounge.</h2></div>
-    <div class="video-controls">
-      <button type="button" id="autoplay-toggle" class="autoplay-button" aria-pressed="false" aria-label="Turn autoplay on" disabled><span class="autoplay-indicator" aria-hidden="true"></span><span id="autoplay-label">Autoplay: OFF</span></button>
-      <span class="video-counter" id="video-counter" aria-live="polite">Loading videos…</span>
-    </div>
-    <div class="video-picker" id="video-picker" hidden><label for="video-select">Choose a race</label><select id="video-select" disabled><option value="">Loading videos…</option></select></div>
-    <p class="video-status" id="video-status" role="status" aria-live="polite" hidden></p>
-    <div class="video-frame"><video id="kart-video" controls playsinline preload="metadata">Your browser does not support HTML5 video.</video></div>
-    <div class="video-carousel" id="video-carousel" hidden aria-label="Choose a video"><button type="button" class="carousel-arrow" id="previous-video" aria-label="Previous video">←</button><div class="carousel-track" id="video-carousel-track"></div><button type="button" class="carousel-arrow" id="next-video" aria-label="Next video">→</button></div>
-  </section>
-
-  <!-- DOOM -->
-  <section class="shell section" id="doom" aria-labelledby="doom-title">
-    <div class="section-heading">
-      <p class="section-index">05 / The break room</p>
-      <h2 id="doom-title">Play Doom in your browser.</h2>
-    </div>
-
-    <div class="doom-layout">
-      <div class="doom-frame-wrap">
-        <iframe
-          title="Playable Doom browser game"
-          src="https://js-dos.com/games/doom.exe.html"
-          allow="autoplay; fullscreen"
-          allowfullscreen
-          loading="lazy"
-        ></iframe>
-      </div>
-
-      <aside class="doom-controls" aria-label="Doom controls and launch link">
+    <main>
+      <section class="shell hero" id="home" aria-labelledby="hero-title">
         <div>
-          <h3>Controls</h3>
-          <p>
-            <kbd>↑</kbd><kbd>↓</kbd> Move<br>
-            <kbd>←</kbd><kbd>→</kbd> Turn<br>
-            <kbd>Ctrl</kbd> Fire<br>
-            <kbd>Space</kbd> Use
+          <p class="eyebrow">Software engineer · Wisconsin</p>
+          <h1 id="hero-title">Ethan<br><span>Cook.</span></h1>
+          <p class="hero-copy">
+            I design and build dependable full-stack systems, AI-enabled workflows, and developer tools
+            that connect product intent, engineering execution, and measurable business value. With five
+            years of hands-on experience, I focus on scalable systems that are practical, secure, and built
+            to deliver real-world impact.
           </p>
+          <div class="hero-actions">
+            <a class="button" href="#career">Explore my career <span aria-hidden="true">↓</span></a>
+            <a class="text-link" href="mailto:ethan.cook12@outlook.com">Let’s connect</a>
+          </div>
         </div>
 
-        <p>Touch-friendly emulators may provide on-screen controls. Landscape mode works best on phones.</p>
+        <div class="hero-art" aria-label="Abstract orbital illustration representing connected technology">
+          <span class="orbit-dot one" aria-hidden="true"></span>
+          <span class="orbit-dot two" aria-hidden="true"></span>
+          <span class="orbit-dot three" aria-hidden="true"></span>
+          <span class="orbit-core" aria-hidden="true">EC</span>
+          <div class="art-caption">
+            <strong>Curious by nature.</strong>
+            <span>Building with purpose.</span>
+          </div>
+        </div>
+      </section>
 
-        <a
-          class="button"
-          href="https://js-dos.com/games/doom.exe.html"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Open fullscreen <span aria-hidden="true">↗</span>
-        </a>
-      </aside>
-    </div>
-  </section>
+      <section class="shell section" id="career" aria-labelledby="highlights-title">
+        <div class="section-heading">
+          <p class="section-index">01 / The highlights</p>
+          <h2 id="highlights-title">A career shaped by product thinking, technical depth, and execution.</h2>
+        </div>
+        <div class="highlights">
+          <article class="highlight-card">
+            <span class="card-label">Experience</span>
+            <strong class="highlight-value">5+ years</strong>
+            <p class="highlight-detail">Software engineering across product, platform, and AI-enabled workflows</p>
+          </article>
+          <article class="highlight-card">
+            <span class="card-label">Career growth</span>
+            <strong class="highlight-value">Developer II</strong>
+            <p class="highlight-detail">Promoted through hands-on product and platform delivery</p>
+          </article>
+          <article class="highlight-card">
+            <span class="card-label">Product impact</span>
+            <strong class="highlight-value">20% lower</strong>
+            <p class="highlight-detail">User rejection rates after delivering Vue and workflow improvements</p>
+          </article>
+        </div>
+        <div class="highlights" style="margin-top: 1rem;">
+          <article class="highlight-card">
+            <span class="card-label">AI workflow</span>
+            <strong class="highlight-value">Private + fast</strong>
+            <p class="highlight-detail">Self-hosted Qwen-based coding assistant behind Cloudflare</p>
+          </article>
+          <article class="highlight-card">
+            <span class="card-label">Developer automation</span>
+            <strong class="highlight-value">40K+</strong>
+            <p class="highlight-detail">Page views from developer-focused product and automation work</p>
+          </article>
+          <article class="highlight-card">
+            <span class="card-label">Why it matters</span>
+            <strong class="highlight-value">AI + product</strong>
+            <p class="highlight-detail">Combining shipping velocity with secure, practical engineering decisions</p>
+          </article>
+        </div>
+      </section>
 
-  <!-- LIBOT ADVENTURE -->
-  <section id="libot-adventure" class="shell game-card">
-    <div class="game-card__header">
-      <div>
-        <p class="eyebrow">THE BREAK ROOM / 02</p>
-        <h3>LiBot Adventure</h3>
-        <p>
-          Explore floating islands, collect coins, and avoid
-          obstacles in this 3D Unity adventure.
+      <section class="shell section" aria-labelledby="journey-title">
+        <div class="section-heading">
+          <p class="section-index">02 / The journey</p>
+          <h2 id="journey-title">Engineering decisions that improve reliability, usability, and outcomes.</h2>
+        </div>
+        <div class="career-grid">
+          <article class="experience-card">
+            <div class="card-topline">
+              <div>
+                <span class="card-label">Professional experience</span>
+                <h3>Software Engineer II</h3>
+                <span class="company">Generac Power Systems</span>
+              </div>
+              <span class="date">March 2025 — Present</span>
+            </div>
+            <p class="role-note">Promoted to Developer II</p>
+            <ul class="impact-list">
+              <li>Delivered Vue.js and full-stack platform features that reduced user rejection rates by 20%.</li>
+              <li>Built and maintained CI/CD pipelines with Azure Pipelines and GitHub Actions to improve delivery reliability.</li>
+              <li>Built unit, integration, and end-to-end test suites to strengthen release quality and reduce regression risk.</li>
+              <li>Explored AI-assisted developer workflows with a self-hosted Qwen coding server, improving private experimentation and productivity.</li>
+              <li>Collaborated in Agile teams, mentored junior engineers, and reviewed code with a strong emphasis on maintainability.</li>
+            </ul>
+          </article>
+          <article class="education-card">
+            <span class="card-label">Education</span>
+            <h3>B.S. in Computer Science</h3>
+            <p class="education-place">Southern New Hampshire University<br>Manchester, New Hampshire</p>
+            <span class="honors">Graduated with Honors</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="shell section" id="toolkit" aria-labelledby="toolkit-title">
+        <div class="section-heading">
+          <p class="section-index">03 / The toolkit</p>
+          <h2 id="toolkit-title">A pragmatic engineering toolkit built for scalable product delivery.</h2>
+        </div>
+        <div class="skills-wrap" aria-label="Technologies and tools">
+          <span class="skill featured">Vue</span>
+          <span class="skill featured">React</span>
+          <span class="skill featured">SQL</span>
+          <span class="skill">Cosmos DB</span>
+          <span class="skill featured">Azure</span>
+          <span class="skill">Cloudflare</span>
+          <span class="skill featured">AI workflows</span>
+          <span class="skill">LLM tooling</span>
+          <span class="skill">C#</span>
+          <span class="skill">TypeScript</span>
+          <span class="skill">JavaScript</span>
+          <span class="skill">Node.js</span>
+          <span class="skill">AWS</span>
+          <span class="skill">Docker</span>
+          <span class="skill">CI/CD</span>
+          <span class="skill">Automated testing</span>
+          <span class="skill">Agile / Scrum</span>
+          <span class="skill">Product thinking</span>
+        </div>
+        <p class="skills-note">
+          I work across the full product stack—building polished user experiences, dependable cloud-backed services,
+          and the engineering systems that keep delivery moving. My focus is on creating software that is not only
+          technically sound, but also operationally reliable and valuable in real use.
         </p>
-      </div>
+        <p class="skills-note">
+          I also run a self-hosted AI server behind a Cloudflare tunnel using Qwen3.8-Flash-Next Coder.
+          This creates a private, always-available engineering assistant for prototyping, automation,
+          research, and experimentation while preserving control over security, performance, and cost.
+          The result is stronger privacy, lower latency, greater infrastructure flexibility, and a workflow
+          tailored to high-velocity product and engineering work.
+        </p>
+        <p class="skills-note">
+          In parallel, I build AI-enabled productivity systems for developer workflows and product experiments,
+          including automation that generates learning content and refreshes coding challenges in GitHub Actions.
+          These practical experiments reinforce how I work: turning emerging AI capabilities into useful,
+          measurable, and maintainable user value.
+        </p>
+        <p class="skills-note">
+          Within the first month, a personal project surpassed 40,000 page views after publishing developer-focused
+          experiences including learning content, coding playgrounds, and scheduling tools. It reinforced the value
+          of building practical, user-centered products that solve real developer problems while staying grounded in
+          reliability, performance, and thoughtful product design.
+        </p>
+      </section>
 
-      <a
-        href="https://computationalcore.github.io/libot-adventure/"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Open game ↗
-      </a>
+      <section class="shell section" id="video" aria-labelledby="video-title">
+        <div class="section-heading">
+          <p class="section-index">04 / Video</p>
+          <h2 id="video-title">Watch the Ethan Kart video.</h2>
+        </div>
+        <div class="video-picker">
+          <label for="video-select">Choose a race</label>
+          <select id="video-select" disabled>
+            <option>Loading videos…</option>
+          </select>
+        </div>
+        <p class="video-status" id="video-status" role="status" aria-live="polite" hidden></p>
+        <div class="video-frame">
+          <video controls preload="metadata" playsinline>
+            <source src="/videos/mario-kart.mp4" type="video/mp4">
+            Your browser does not support HTML5 video.
+          </video>
+        </div>
+        <script id="video-catalog" type="application/json">[]</script>
+      </section>
+
+      <section class="shell section" id="doom" aria-labelledby="doom-title">
+        <div class="section-heading">
+          <p class="section-index">05 / The break room</p>
+          <h2 id="doom-title">Play Doom in your browser.</h2>
+        </div>
+        <div class="doom-layout">
+          <div class="doom-frame-wrap">
+            <iframe
+              title="Playable Doom browser game"
+              src="https://js-dos.com/games/doom.exe.html"
+              allow="autoplay; fullscreen"
+              allowfullscreen
+              loading="lazy"
+            ></iframe>
+          </div>
+          <aside class="doom-controls" aria-label="Doom controls and launch link">
+            <div>
+              <h3>Controls</h3>
+              <p>
+                <kbd>↑</kbd><kbd>↓</kbd> Move<br>
+                <kbd>←</kbd><kbd>→</kbd> Turn<br>
+                <kbd>Ctrl</kbd> Fire<br>
+                <kbd>Space</kbd> Use
+              </p>
+            </div>
+            <p>Touch-friendly emulators may provide on-screen controls. Landscape mode works best on phones.</p>
+            <a
+              class="button"
+              href="https://js-dos.com/games/doom.exe.html"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open fullscreen <span aria-hidden="true">↗</span>
+            </a>
+          </aside>
+        </div>
+      </section>
+      <section id="libot-adventure" class="game-card">
+  <div class="game-card__header">
+    <div>
+      <p class="eyebrow">THE BREAK ROOM / 02</p>
+      <h3>LiBot Adventure</h3>
+      <p>
+        Explore floating islands, collect coins, and avoid
+        obstacles in this 3D Unity adventure.
+      </p>
     </div>
+    <a
+      href="https://computationalcore.github.io/libot-adventure/"
+      target="_blank"
+      rel="noopener noreferrer">
+      Open game ↗
+    </a>
+  </div>
 
-    <div class="game-frame">
-      <iframe
-        src="https://computationalcore.github.io/libot-adventure/"
-        title="LiBot Adventure — 3D Unity game"
-        loading="lazy"
-        allow="fullscreen; autoplay"
-        allowfullscreen
-      ></iframe>
-    </div>
+  <div class="game-frame">
+    <iframe
+      src="https://computationalcore.github.io/libot-adventure/"
+      title="LiBot Adventure — 3D Unity game"
+      loading="lazy"
+      allow="fullscreen; autoplay"
+      allowfullscreen>
+    </iframe>
+  </div>
 
-    <p class="game-card__footer">
-      Open-source Unity game ·
-      <a
-        href="https://github.com/computationalcore/libot-adventure"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Source code and credits
-      </a>
-    </p>
-  </section>
+  <p class="game-card__footer">
+    Open-source Unity game ·
+    <a href="https://github.com/computationalcore/libot-adventure"
+       target="_blank"
+       rel="noopener noreferrer">
+      Source code and credits
+    </a>
+  </p>
+</section>
+      <section class="shell section" id="asteroids" aria-labelledby="asteroids-title">
+        <div class="section-heading">
+          <p class="section-index">06 / The break room</p>
+          <h2 id="asteroids-title">A tiny arcade. An infinite asteroid field.</h2>
+          <p>Fly, fire, split asteroids into fragments, and chase your high score. Built from scratch for the browser—no downloads required.</p>
+        </div>
+        <div class="game-card">
+          <div class="game-card__header">
+            <div>
+              <p class="eyebrow">ENDLESS SURVIVAL / 001</p>
+              <h3>Endless Asteroids</h3>
+              <p>Arrow keys or WASD to fly · Space to fire · P to pause</p>
+            </div>
+            <a href="/games/asteroids.html" target="_blank" rel="noopener noreferrer">Open standalone game ↗</a>
+          </div>
+          <div class="game-frame asteroids-frame">
+            <iframe src="/games/asteroids.html" title="Playable Endless Asteroids browser game" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+          </div>
+          <p class="game-card__footer">HTML Canvas + JavaScript · Responsive controls · Endless procedural spawning · Local best-score tracking</p>
+        </div>
+      </section>
 
-  <!-- CONTACT -->
-  <section class="shell contact-section" id="contact" aria-labelledby="contact-title">
-    <div class="contact-layout">
-      <div>
-        <p class="eyebrow">Have a good problem to solve?</p>
-        <h2 id="contact-title">Let's make something useful.</h2>
-      </div>
+      <section class="shell contact-section" id="contact" aria-labelledby="contact-title">
+        <div class="contact-layout">
+          <div>
+            <p class="eyebrow">Have a good problem to solve?</p>
+            <h2 id="contact-title">Let’s make something useful.</h2>
+          </div>
+          <div class="contact-links" aria-label="Contact and professional profiles">
+            <a href="mailto:ethan.cook12@outlook.com">Email Ethan ↗</a>
+            <a href="https://www.linkedin.com/in/ethan-cook-07b0891b4" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+            <a href="https://github.com/Fambam-EC" target="_blank" rel="noreferrer">GitHub ↗</a>
+          </div>
+        </div>
+      </section>
+    </main>
 
-      <div class="contact-links" aria-label="Contact and professional profiles">
-        <a href="mailto:ethan.cook12@outlook.com">Email Ethan ↗</a>
-        <a href="https://www.linkedin.com/in/ethan-cook-07b0891b4" target="_blank" rel="noreferrer">LinkedIn ↗</a>
-        <a href="https://github.com/Fambam-EC" target="_blank" rel="noreferrer">GitHub ↗</a>
-      </div>
-    </div>
-  </section>
+    <footer class="shell footer">
+      <p>© Ethan Cook</p>
+      <p class="footer-note">Built with care · Wisconsin, USA</p>
+    </footer>
+    <script>
+      const videoSection = document.getElementById('video');
+      const video = videoSection.querySelector('video');
+      const videoSource = video.querySelector('source');
+      const videoSelect = document.getElementById('video-select');
+      const videoStatus = document.getElementById('video-status');
+      const requestedVideo = new URLSearchParams(window.location.search).get('video');
+      const videos = JSON.parse(document.getElementById('video-catalog').textContent);
 
-</main>
+      function showVideoStatus(message) {
+        videoStatus.textContent = message;
+        videoStatus.hidden = !message;
+      }
 
-<footer class="shell footer">
-  <p>© Ethan Cook</p>
-  <p class="footer-note">Built with care · Wisconsin, USA</p>
-</footer>
+      function playSelectedVideo() {
+        video.play().then(
+          () => showVideoStatus(''),
+          () => showVideoStatus('Autoplay was blocked. Press play to watch the video.'),
+        );
+      }
 
-<!-- VIDEO CAROUSEL SCRIPT -->
-<script id="video-catalog" type="application/json">[]</script>
-<script>
-(() => {
-  const video = document.getElementById('kart-video');
-  const toggle = document.getElementById('autoplay-toggle');
-  const toggleLabel = document.getElementById('autoplay-label');
-  const picker = document.getElementById('video-picker');
-  const select = document.getElementById('video-select');
-  const status = document.getElementById('video-status');
-  const counter = document.getElementById('video-counter');
-  const carousel = document.getElementById('video-carousel');
-  const track = document.getElementById('video-carousel-track');
-  const previous = document.getElementById('previous-video');
-  const next = document.getElementById('next-video');
-  let videos = [];
-  try { videos = JSON.parse(document.getElementById('video-catalog')?.textContent || '[]'); }
-  catch (error) { console.error('Could not parse generated video catalog:', error); }
-  if (!Array.isArray(videos)) videos = [];
-  let index = 0;
-  let autoplay = false;
-  let requestId = 0;
-  const showStatus = (message = '') => { status.textContent = message; status.hidden = !message; };
-  function update() {
-    const item = videos[index];
-    if (item) {
-      counter.textContent = 'Video ' + (index + 1) + ' of ' + videos.length + ' · ' + item.title;
-      select.value = item.id;
-    }
-    [...track.querySelectorAll('.carousel-card')].forEach((card, i) => card.setAttribute('aria-current', String(i === index)));
-    toggle.disabled = videos.length < 2;
-    previous.disabled = next.disabled = videos.length < 2;
-    toggle.setAttribute('aria-pressed', String(autoplay));
-    toggle.setAttribute('aria-label', autoplay ? 'Turn autoplay off' : 'Turn autoplay on');
-    toggleLabel.textContent = autoplay ? 'Autoplay: ON' : 'Autoplay: OFF';
-    picker.hidden = autoplay || !videos.length;
-  }
-  function setUrl() {
-    const url = new URL(location.href); url.searchParams.set('video', videos[index].id); history.replaceState(null, '', url);
-  }
-  async function load(i, shouldPlay = false) {
-    if (!videos.length) return;
-    index = (i + videos.length) % videos.length;
-    const selected = videos[index], thisRequest = ++requestId;
-    video.pause(); video.src = selected.src; video.load(); update(); setUrl(); showStatus('');
-    if (!shouldPlay) return;
-    try { await video.play(); if (thisRequest === requestId) showStatus(''); }
-    catch { if (thisRequest === requestId) showStatus('Your browser blocked automatic playback. Press play to start the video.'); }
-  }
-  function render() {
-    track.replaceChildren(...videos.map((item, i) => {
-      const card = document.createElement('button'); card.type = 'button'; card.className = 'carousel-card';
-      card.setAttribute('aria-current', String(i === index)); card.setAttribute('aria-label', 'Play ' + (item.title || ('Video ' + (i + 1))));
-      const number = document.createElement('span'); number.className = 'race-number'; number.textContent = 'VIDEO ' + String(i + 1).padStart(2, '0');
-      const title = document.createElement('span'); title.className = 'race-title'; title.textContent = item.title || ('Video ' + (i + 1));
-      card.append(number, title); card.addEventListener('click', () => load(i)); return card;
-    }));
-    carousel.hidden = !videos.length;
-  }
-  select.addEventListener('change', () => { const i = videos.findIndex(v => v.id === select.value); if (i >= 0) load(i); });
-  previous.addEventListener('click', () => load(index - 1));
-  next.addEventListener('click', () => load(index + 1));
-  toggle.addEventListener('click', async () => {
-    autoplay = !autoplay; update();
-    if (autoplay) { video.muted = true; await load(index, true); }
-    else { video.pause(); video.muted = false; showStatus('Autoplay is off. Choose a video or press play.'); }
-  });
-  video.addEventListener('ended', () => { if (autoplay && videos.length > 1) load(index + 1, true); });
-  video.addEventListener('error', () => { if (videos.length) showStatus('Could not load “' + videos[index].title + '”. Check that the generated video file exists.'); });
-  if (videos.length) {
-    select.disabled = false;
-    select.replaceChildren(...videos.map((v, i) => new Option(v.title || ('Video ' + (i + 1)), v.id)));
-    const requested = new URLSearchParams(location.search).get('video');
-    const requestedIndex = videos.findIndex(v => v.id === requested);
-    index = requestedIndex >= 0 ? requestedIndex : 0;
-    render(); update(); load(index);
-  } else {
-    select.replaceChildren(new Option('No videos available', '')); select.disabled = true; toggle.disabled = true;
-    counter.textContent = 'No videos found'; video.hidden = true; picker.hidden = true; carousel.hidden = true;
-    showStatus('No videos found. Add .mp4 or .mov files to the videos folder and rebuild the site.');
-  }
-})();
-</script>
-</body>
+      if (Array.isArray(videos) && videos.length > 0) {
+        videoSelect.replaceChildren(...videos.map(({ id, title }) => {
+          const option = document.createElement('option');
+          option.value = id;
+          option.textContent = title;
+          return option;
+        }));
+        videoSelect.disabled = false;
+
+        const selectedVideo = videos.find(({ id }) => id === requestedVideo) || videos[0];
+        videoSelect.value = selectedVideo.id;
+        videoSource.src = selectedVideo.src;
+        video.load();
+
+        if (requestedVideo && videos.some(({ id }) => id === requestedVideo)) {
+          video.muted = true;
+          videoSection.scrollIntoView();
+          playSelectedVideo();
+        }
+
+        videoSelect.addEventListener('change', () => {
+          const nextVideo = videos.find(({ id }) => id === videoSelect.value);
+          if (!nextVideo) {
+            throw new Error(`Selected video "${videoSelect.value}" is not in the video list.`);
+          }
+
+          videoSource.src = nextVideo.src;
+          video.muted = false;
+          video.load();
+          playSelectedVideo();
+        });
+      } else {
+        videoSelect.disabled = true;
+        showVideoStatus('No videos are available yet.');
+      }
+    </script>
+  </body>
 </html>
